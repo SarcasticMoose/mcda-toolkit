@@ -21,10 +21,8 @@ For a comparison with how normalization worked in versions prior to 5.x, see the
 
 ```csharp
 var result =
-PipelineBuilder
-    .Create()
-    //... add data
-    .AddProcessingStep(new NormalizationStep<T>()
-        .WithMethod(NormalizationMethod.MinMax))
+new PipelineBuilder<double>()
+    .ApplyData()
+    .AddProcessingStep(new NormalizationStep<T>().WithMethod(NormalizationMethod.MinMax))
     .Build()
 ```
