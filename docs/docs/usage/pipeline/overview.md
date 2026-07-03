@@ -9,12 +9,47 @@ The Pipeline is the central integration point for the entire MCDA process. Every
 ## Quick example
 
 ```csharp
-var result = PipelineBuilder
-    .Create()
-    .AddImporter(source)                          // preprocessing — runs first
-    .AddNormalization(NormalizationMethod.MinMax)  // preprocessing — runs second
-    .Build()
-    .Execute(data, method);                       // method + data passed at execution time
+var matrix = new[,]
+{
+    { 20, 2, 30000 },
+    { 15, 2.2, 32000 },
+    { 18, 3, 32100 },
+    { 23, 2.8, 28000 },
+    { 30, 1.5, 29000 },
+};
+var pipelineExecutor = new PipelineBuilder<double>()
+    .ApplyData(problem =>
+    {
+        problem.WithMatrix(matrix);
+        problem.AddCriterion(c =>
+        {
+            c.WithName("Weight 1");
+            c.WithType(CriterionType.Benefit);
+            c.WithWeight(0.5);
+        });
+        problem.AddCriterion(c =>
+        {
+            c.WithName("Weight 2");
+            c.WithType(CriterionType.Cost);
+            c.WithWeight(0.2);
+        });
+        problem.AddCriterion(c =>
+        {
+            c.WithName("Weight 3");
+            c.WithType(CriterionType.Cost);
+            c.WithWeight(0.3);
+        });
+    })
+    .ApplyNormalizationStep(configure => configure.WithMethod(NormalizationMethod.Vector))
+    .Build();
+
+var vikor = new VikorMethodBuilder<double>()
+    .WithParameters(parameters => parameters.WithV(0.5))
+    .Build();
+
+if (!pipelineExecutor.IsSuccess(out var executor)) return;
+var ranking = executor.Execute(vikor);
+if (!ranking.IsSuccess(out var solved)) return;    // method + data passed at execution time
 ```
 
 ## Process-oriented design
@@ -23,16 +58,25 @@ The entire MCDA workflow is oriented around the Pipeline. Individual building bl
 
 ## Motivation
 
-The pipeline-oriented design was introduced to address problems that emerged when the evaluation flow was left entirely to the caller:
+The pipeline API was introduced to provide a structured way of defining and executing an MCDA workflow. Before its introduction, the evaluation process was assembled manually at each call site, which led to several limitations:
 
-- **No shared structure.** Each call site assembled the process independently — nothing enforced consistency or captured the intent of the analysis as a whole.
-- **Implicit ordering.** The correct sequence of operations was implicit knowledge. Nothing prevented applying steps in the wrong order or skipping one.
-- **Scattered coordination logic.** Glue code connecting steps spread across the codebase rather than living in one place.
+- **Lack of a common workflow.** Each evaluation defined its own execution sequence, making the overall process inconsistent across applications.
+- **Implicit execution order.** The required order of operations was not enforced, allowing processing steps to be omitted or executed in an incorrect sequence.
+- **Distributed orchestration.** Coordination between individual stages was handled by application code rather than encapsulated within the library.
 
-## Before Pipeline (< 5.x)
+The pipeline addresses these issues by representing the complete evaluation process as a single, configurable execution flow.
 
-Prior to version 5.x, there was no pipeline concept. Each stage was invoked directly — data was prepared, a method instantiated, `Run()` called, and results read back, all as separate loosely connected operations with no shared structure.
+## Before Pipeline (≤ 4.x)
 
-The Pipeline was introduced in 5.x as a first-class concept for expressing the entire MCDA process in one place.
+In versions prior to 5.0, the library did not provide a pipeline abstraction. Consumers were responsible for orchestrating every stage of the evaluation manually:
 
-If you are upgrading from an earlier version, see the [migration guide](../../migration/v5.md) for a step-by-step breakdown of what changed.
+1. Prepare the decision problem.
+2. Configure and instantiate an MCDA method.
+3. Execute the method.
+4. Retrieve and process the results.
+
+Although functional, this approach provided no shared structure for expressing the workflow and relied entirely on the caller to coordinate each step correctly.
+
+Starting with **version 5.0**, the Pipeline became the recommended way to define and execute an evaluation. It encapsulates the entire workflow in a single object, improving readability, maintainability, and extensibility.
+
+If you are upgrading from an earlier version, see the [migration guide](../../migration/v5.md) for details about the changes and migration steps.
