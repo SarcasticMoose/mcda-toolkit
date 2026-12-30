@@ -3,7 +3,7 @@ using McdaToolkit.Core;
 
 namespace McdaToolkit.Validation.Context;
 
-internal readonly record struct ValidMcdaInput<T>(
-    T[,] Matrix,
-    CrispCriterionDefinition<T>[] Criteria
+internal readonly record struct RawCrispInput<T>(
+    T[,]? Matrix,
+    List<CrispCriterionDefinition<T>>? Criteria
 ) where T : struct, IFloatingPointIeee754<T>;

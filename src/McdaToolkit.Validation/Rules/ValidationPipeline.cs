@@ -8,16 +8,16 @@ namespace McdaToolkit.Validation.Rules;
 internal sealed class ValidationPipeline<T>
     where T : struct, IFloatingPointIeee754<T>
 {
-    private readonly List<IValidationRule<RawMcdaInput<T>>>   _structuralRules = [];
-    private readonly List<IValidationRule<ValidMcdaInput<T>>> _businessRules   = [];
+    private readonly List<IValidationRule<RawCrispInput<T>>>   _structuralRules = [];
+    private readonly List<IValidationRule<ValidCrispInput<T>>> _businessRules   = [];
 
-    public ValidationPipeline<T> AddStructuralRule(IValidationRule<RawMcdaInput<T>> rule)
+    public ValidationPipeline<T> AddStructuralRule(IValidationRule<RawCrispInput<T>> rule)
     {
         _structuralRules.Add(rule);
         return this;
     }
 
-    public ValidationPipeline<T> AddBusinessRule(IValidationRule<ValidMcdaInput<T>> rule)
+    public ValidationPipeline<T> AddBusinessRule(IValidationRule<ValidCrispInput<T>> rule)
     {
         _businessRules.Add(rule);
         return this;
@@ -25,7 +25,7 @@ internal sealed class ValidationPipeline<T>
 
     public IResult Validate(T[,]? matrix, List<CrispCriterionDefinition<T>>? criteria)
     {
-        var raw = new RawMcdaInput<T>(matrix, criteria);
+        var raw = new RawCrispInput<T>(matrix, criteria);
 
         var structuralErrors = _structuralRules
             .Select(r => r.IsValid(raw))
@@ -36,7 +36,7 @@ internal sealed class ValidationPipeline<T>
         if (structuralErrors.Length > 0)
             return Result.Failure(structuralErrors);
 
-        var valid = new ValidMcdaInput<T>(matrix!, criteria!.ToArray());
+        var valid = new ValidCrispInput<T>(matrix!, criteria!.ToArray());
 
         var businessErrors = _businessRules
             .Select(r => r.IsValid(valid))
