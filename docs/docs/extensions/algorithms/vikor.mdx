@@ -66,10 +66,31 @@ VIKOR produces a dedicated result type:
 
 `VikorMethodResult<TValue>`
 
-This structure represents the computed values for each alternative, including:
-- S (utility measure),
-- Q (compromise score),
-- R (regret measure),
+which contains:
+- `Alternatives` – values computed for each alternative, in input order:
+  - S (utility measure),
+  - R (regret measure),
+  - Q (compromise score),
+- `DQ` – the acceptable advantage threshold, `1 / (m − 1)` for `m` alternatives,
+- `BestAlternativeIndex` – 1-based index of the unique compromise solution, or `null` when there is none,
+- `CompromiseSetIndices` – 1-based indices of the compromise set, in ranking order (ascending Q).
+
+### Decision rules
+
+Let a⁽¹⁾, a⁽²⁾, … be the alternatives sorted by ascending Q.
+
+- **C1 – acceptable advantage:** `Q(a⁽²⁾) − Q(a⁽¹⁾) ≥ DQ`
+- **C2 – acceptable stability:** a⁽¹⁾ is also the best alternative by S or by R.
+
+| C1 | C2 | `BestAlternativeIndex` | `CompromiseSetIndices` |
+|----|----|------------------------|------------------------|
+| ✔ | ✔ | a⁽¹⁾ | { a⁽¹⁾ } |
+| ✔ | ✘ | `null` | { a⁽¹⁾, a⁽²⁾ } |
+| ✘ | any | `null` | { a⁽¹⁾, …, a⁽ᴹ⁾ } with `Q(a⁽ᴹ⁾) − Q(a⁽¹⁾) < DQ` |
+
+:::caution
+VIKOR requires at least 2 alternatives. Executing it with fewer throws an `ArgumentException`.
+:::
 
 ## VIKOR parameters
 
@@ -107,3 +128,13 @@ The parameter must satisfy:
 - `0.0 ≤ V ≤ 1.0`
 Values outside this range are invalid and will result in an exception during parameter creation.
 :::
+
+## Numerical stability
+
+The implementation is designed to always produce finite results for finite input:
+
+- **Constant criteria.** A criterion with the same value for every alternative (f* = f⁻), or one whose values differ only by rounding noise, does not distinguish the alternatives. It contributes `0` to S and R instead of producing `0 / 0 = NaN`.
+- **Equal S or R.** If all alternatives share the same S (or R), the corresponding term of Q is `0`.
+- **Tolerant comparisons.** The C1 / C2 checks and the compromise set threshold use a small relative tolerance (128 ulp), so a Q difference that equals DQ in exact arithmetic is not flipped by rounding errors.
+- **Deterministic ties.** Alternatives with equal Q are ranked in input order.
+
