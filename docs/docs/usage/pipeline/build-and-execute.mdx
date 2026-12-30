@@ -1,0 +1,112 @@
+---
+sidebar_position: 3
+description: Validating the input with Build, running methods with Execute, and reading the results.
+---
+
+# Build and execute
+
+`Build()` checks the problem once and returns a `PipelineExecutor<T>`. `Execute(method)` runs the steps
+and a method on it. Neither throws on invalid input: both return a `Result` from
+[LightResults](https://jscarle.github.io/LightResults/), which you check before using the value.
+
+## Build
+
+```csharp
+var built = new PipelineBuilder<double>()
+    .ApplyData(problem => { /* matrix and criteria */ })
+    .ApplyNormalizationStep(n => n.WithMethod(NormalizationMethod.Vector))
+    .Build();
+
+if (!built.IsSuccess(out var executor, out var error))
+{
+    Console.WriteLine(error.Message);
+    return;
+}
+```
+
+`Build()` fails when one of these checks fails:
+
+- **The weights add up to 1.** Otherwise: `WeightNotSumToOneError`, "Criteria weights must sum to 1".
+- **There is one criterion per matrix column.** Otherwise:
+  `MatrixColumnLengthNotEqualWeightsVectorLengthError`, "The number of matrix columns must equal the
+  number of criteria".
+
+A missing `WithMatrix` call, or no `AddCriterion` calls, fails at least one of them. `error` holds the
+first failure; `built.Errors` holds all of them. To react to a specific one, use `HasError`:
+
+```csharp
+using McdaToolkit.Validation.Errors;
+
+if (built.HasError<WeightNotSumToOneError>())
+    Console.WriteLine("Fix the weights.");
+
+foreach (var e in built.Errors)
+    Console.WriteLine(e.Message);
+```
+
+`Build()` checks the shape of the input and the weights, not the values. These still throw when you
+call `Execute`:
+
+- a criterion without `WithType` (`InvalidOperationException`),
+- input that breaks a method's own requirement, such as a minimum number of alternatives
+  (`ArgumentException`). Each method's page lists them.
+
+## Execute
+
+`Execute` runs the preprocessing steps in the order you added them, then passes the result to the
+method. If a step fails, the method doesn't run and `Execute` returns that failure.
+
+```csharp
+using McdaToolkit.Extensions.Algorithms.Topsis;
+using McdaToolkit.Extensions.Algorithms.Vikor;
+
+var topsis = new TopsisMethodBuilder<double>().Build();
+var vikor = new VikorMethodBuilder<double>()
+    .WithParameters(p => p.WithV(0.5))
+    .Build();
+
+if (executor.Execute(topsis).IsSuccess(out var byTopsis))
+    Console.WriteLine($"TOPSIS best: {byTopsis.Solution.BestAlternativeIndex}");
+
+if (executor.Execute(vikor).IsSuccess(out var byVikor))
+    Console.WriteLine($"VIKOR best: {byVikor.Solution.BestAlternativeIndex}");
+```
+
+```text
+TOPSIS best: 3
+VIKOR best: 3
+```
+
+The executor keeps the problem and the steps, and `Execute` doesn't change them. Every call starts
+from the original matrix, so you can run as many methods as you like on one executor, in any order.
+To change the data or the steps, build a new pipeline.
+
+## Reading the result
+
+The value inside the result is a `McdaSolved<T, TResult>`, and the method's own result is in
+`.Solution`. Its type depends on the method, but every result has `Alternatives`, one entry per alternative in the same order as the matrix rows, and
+`BestAlternativeIndex`. Indices are 1-based: index 1 is the first row. What each entry holds, and
+whether higher or lower is better, depends on the method; its page in
+[Algorithms](../../extensions/algorithms/overview.mdx) describes every field.
+
+To print a ranking, pair each entry with its row and sort:
+
+```csharp
+string[] names = ["Laptop A", "Laptop B", "Laptop C"];
+
+var ranking = byTopsis.Solution.Alternatives
+    .Select((alt, row) => (Name: names[row], alt.Score))
+    .OrderByDescending(x => x.Score)
+    .ToList();
+
+for (var i = 0; i < ranking.Count; i++)
+    Console.WriteLine($"{i + 1}. {ranking[i].Name} ({ranking[i].Score:F3})");
+```
+
+```text
+1. Laptop C (0.647)
+2. Laptop B (0.589)
+3. Laptop A (0.259)
+```
+
+For a method where lower is better, sort with `OrderBy` instead.

@@ -1,181 +1,526 @@
-/**
- * CSS files with the .module.css suffix will be treated as CSS modules
- * and scoped locally.
- */
+/* ─────────────────────────────────────────────
+   HERO
+──────────────────────────────────────────── */
 
-.heroBanner {
-  padding: 4rem 0;
-  text-align: center;
+.hero {
   position: relative;
   overflow: hidden;
+  padding: 5.5rem 0 4rem;
+  background: #0b0f14;
+  text-align: center;
+  isolation: isolate;
 }
 
-@media screen and (max-width: 996px) {
-  .heroBanner {
-    padding: 2rem;
-  }
-}
-
-.buttons {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.badges {
-  margin: 12px 0 4px;
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(4px);
-}
-
-.badgeVersion {
-  border-color: rgba(37, 194, 160, 0.45);
-  background: rgba(37, 194, 160, 0.1);
-  color: #4fddbf;
-}
-
-.badgeDownloads {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.65);
-}
-
-.badgeStars {
-  border-color: rgba(255, 210, 80, 0.35);
-  background: rgba(255, 210, 80, 0.07);
-  color: rgba(255, 210, 80, 0.85);
-  gap: 4px;
-}
-
-.badgeMit {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.githubBtn {
-  display: inline-flex !important;
-  align-items: center;
-}
-
-.scrollIndicator {
+/* Grid lines fading out from the top center */
+.grid {
   position: absolute;
-  bottom: 1.5rem;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* Soft teal/cyan light behind the headline and the window */
+.glow {
+  position: absolute;
+  z-index: -1;
   left: 50%;
+  top: -260px;
+  width: 1100px;
+  height: 900px;
   transform: translateX(-50%);
+  background:
+    radial-gradient(closest-side at 40% 40%, rgba(37, 194, 160, 0.28), transparent 70%),
+    radial-gradient(closest-side at 65% 55%, rgba(1, 200, 241, 0.18), transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+  animation: glowDrift 14s ease-in-out infinite alternate;
+}
+
+@keyframes glowDrift {
+  from { transform: translateX(-52%) scale(1); }
+  to   { transform: translateX(-48%) scale(1.06); }
+}
+
+.heroInner {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.scrollIndicator span {
-  display: block;
-  width: 1.5px;
-  height: 40px;
-  background: linear-gradient(to bottom, rgba(79, 221, 191, 0.6), transparent);
-  animation: scrollPulse 2s ease-in-out infinite;
+.heroInner > * {
+  opacity: 0;
+  animation: fadeUp 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.heroInner > *:nth-child(1) { animation-delay: 0.05s; }
+.heroInner > *:nth-child(2) { animation-delay: 0.12s; }
+.heroInner > *:nth-child(3) { animation-delay: 0.2s; }
+.heroInner > *:nth-child(4) { animation-delay: 0.28s; }
+.heroInner > *:nth-child(5) { animation-delay: 0.34s; }
+.heroInner > *:nth-child(6) { animation-delay: 0.4s; }
+.heroInner > *:nth-child(7) { animation-delay: 0.5s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes scrollPulse {
-  0%, 100% { opacity: 0.2; transform: scaleY(0.6); transform-origin: top; }
-  50% { opacity: 1; transform: scaleY(1); transform-origin: top; }
+/* Announcement pill */
+.announce {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  margin-bottom: 1.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.85rem;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
 }
-
-.heroBanner {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(
-      1200px 600px at 50% -20%,
-      rgba(0, 255, 200, 0.25),
-      transparent 60%
-    ),
-    radial-gradient(
-      800px 400px at 80% 0%,
-      rgba(0, 200, 255, 0.15),
-      transparent 60%
-    ),
-    #0b0f14;
+.announce:hover {
+  text-decoration: none;
+  color: #fff;
+  border-color: rgba(37, 194, 160, 0.45);
+  background: rgba(37, 194, 160, 0.08);
 }
-
-/* dodatkowy glow layer */
-.heroBanner::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    600px circle at 50% 30%,
-    rgba(0, 255, 180, 0.2),
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
-.heroBanner::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 40%,
-    rgba(0, 0, 0, 0.6)
-  );
-  pointer-events: none;
-}
-
-.hero__title {
+.announceTag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(37, 194, 160, 0.18);
+  color: #4fddbf;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.announceArrow {
+  transition: transform 0.2s;
+}
+.announce:hover .announceArrow {
+  transform: translateX(3px);
 }
 
-.hero__subtitle {
-  opacity: 0.8;
-}
-
-.heroBanner::before {
-  filter: blur(40px);
-}
-
+/* Headline */
 .title {
-  font-size: 3rem;
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
   font-weight: 700;
-  margin-bottom: 10px;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: #f5f7f6;
+}
+.titleAccent {
+  background: linear-gradient(90deg, #4fddbf 0%, #01c8f1 50%, #4fddbf 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
+@keyframes shine {
+  to { background-position: 200% center; }
 }
 
 .subtitle {
-  font-size: 1.2rem;
-  opacity: 0.8;
-  margin-top: 15px;
+  max-width: 620px;
+  margin: 1.5rem auto 0;
+  font-size: 1.15rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.62);
 }
 
-.badges {
-  margin: 10px 0;
-}
-
-.buttons {
-  margin-top: 25px;
+/* CTAs */
+.actions {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 12px;
+  margin-top: 2.25rem;
+}
+.primaryBtn {
+  box-shadow: 0 0 0 1px rgba(79, 221, 191, 0.4), 0 8px 30px -6px rgba(37, 194, 160, 0.55);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.primaryBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px rgba(79, 221, 191, 0.6), 0 12px 40px -6px rgba(37, 194, 160, 0.75);
+}
+.githubBtn {
+  display: inline-flex !important;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+.githubBtn:hover {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
 }
 
-.note {
-  margin-top: 25px;
-  opacity: 0.6;
-  font-size: 0.9rem;
+/* Install command */
+.install {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 1.5rem;
+  padding: 9px 10px 9px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.8);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.install:hover {
+  border-color: rgba(37, 194, 160, 0.4);
+}
+.install code {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font-size: 0.88rem;
+  color: inherit;
+}
+.installPrompt {
+  color: #4fddbf;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.88rem;
+}
+.installCopy {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.72rem;
+  font-weight: 600;
+  min-width: 54px;
+}
+
+/* Badges */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 1.25rem;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.badgeVersion {
+  border-color: rgba(37, 194, 160, 0.4);
+  background: rgba(37, 194, 160, 0.08);
+  color: #4fddbf;
+}
+.badgeStars {
+  border-color: rgba(255, 210, 80, 0.3);
+  color: rgba(255, 210, 80, 0.85);
+  gap: 4px;
+}
+
+/* ─────────────────────────────────────────────
+   PRODUCT WINDOW
+──────────────────────────────────────────── */
+
+.window {
+  position: relative;
+  width: 100%;
+  max-width: 1060px;
+  margin-top: 4rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(13, 18, 25, 0.82);
+  backdrop-filter: blur(12px);
+  text-align: left;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 30px 80px -20px rgba(0, 0, 0, 0.8),
+    0 0 120px -40px rgba(37, 194, 160, 0.45);
+}
+
+/* Thin gradient highlight along the top edge */
+.window::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 15%;
+  right: 15%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(79, 221, 191, 0.8), rgba(1, 200, 241, 0.8), transparent);
+}
+
+.windowBar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+.windowTab {
+  margin-left: 14px;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+}
+
+.windowBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+
+.windowCode {
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+.windowCode :global(.theme-code-block) {
+  margin: 0;
+  border: 0 !important;
+  box-shadow: none;
+  border-radius: 0 0 0 16px;
+  --prism-background-color: transparent !important;
+  background: transparent !important;
+}
+.windowCode :global(pre) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.windowCode :global(code) {
+  padding: 1.1rem 1.25rem;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+.windowCode :global(.clean-btn) {
+  display: none;
+}
+
+.windowResult {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.5rem;
+}
+.resultHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.resultHint {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.resultList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.resultRow {
+  display: grid;
+  grid-template-columns: 18px 28px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  margin: 0 -10px 4px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+.resultBest {
+  background: rgba(37, 194, 160, 0.08);
+  color: #fff;
+}
+.resultRank {
+  color: rgba(255, 255, 255, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+.resultName {
+  font-weight: 600;
+}
+.resultTrack {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.resultBar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.28);
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.resultBest .resultBar {
+  background: linear-gradient(90deg, #25c2a0, #01c8f1);
+  box-shadow: 0 0 12px rgba(37, 194, 160, 0.6);
+}
+@keyframes grow {
+  to { transform: scaleX(1); }
+}
+.resultValue {
+  text-align: right;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.resultFooter {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.8rem;
+}
+.resultFooter strong {
+  color: #4fddbf;
+}
+
+/* ─────────────────────────────────────────────
+   RESPONSIVE / MOTION
+──────────────────────────────────────────── */
+
+@media (max-width: 996px) {
+  .hero {
+    padding: 3.5rem 0 2.5rem;
+  }
+  .windowBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .windowCode {
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .windowCode :global(.theme-code-block) {
+    border-radius: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 2rem 0 2rem;
+  }
+
+  .announce {
+    max-width: 100%;
+    margin-bottom: 1.25rem;
+    padding: 4px 12px 4px 4px;
+    gap: 8px;
+    font-size: 0.75rem;
+  }
+
+  .announceText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .title {
+    font-size: 2.1rem;
+    letter-spacing: -0.035em;
+  }
+
+  .subtitle {
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .subtitleMore {
+    display: none;
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin-top: 1.5rem;
+  }
+
+  .actions :global(.button--lg) {
+    padding: 0.55rem 1.1rem;
+    font-size: 0.95rem;
+  }
+
+  .install {
+    max-width: 100%;
+    margin-top: 1rem;
+    gap: 8px;
+    padding: 7px 8px 7px 12px;
+  }
+
+  .install code {
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  .installPrompt {
+    font-size: 0.74rem;
+  }
+
+  .installCopy {
+    min-width: 0;
+  }
+
+  .badges {
+    gap: 6px;
+    margin-top: 0.9rem;
+  }
+
+  .badge {
+    padding: 2px 8px;
+    font-size: 0.68rem;
+  }
+
+  .window {
+    margin-top: 2rem;
+  }
+
+  .windowCode :global(code) {
+    font-size: 0.72rem;
+    padding: 0.9rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .titleAccent,
+  .heroInner > *,
+  .resultBar {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }

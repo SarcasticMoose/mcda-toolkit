@@ -1,0 +1,36 @@
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-right: 0.7rem;
+  vertical-align: middle;
+}
+
+.svg {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.7);
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.category {
+  border-color: rgba(37, 194, 160, 0.3);
+  background: rgba(37, 194, 160, 0.08);
+  color: #4fddbf;
+}
+
+.external {
+  border-color: rgba(1, 200, 241, 0.3);
+  background: rgba(1, 200, 241, 0.08);
+  color: #6fdcf5;
+}
+
+:global(.theme-doc-card-container):hover .svg {
+  border-color: rgba(37, 194, 160, 0.5);
+  background: rgba(37, 194, 160, 0.12);
+  color: #4fddbf;
+}

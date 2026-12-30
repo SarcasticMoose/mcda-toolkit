@@ -1,0 +1,114 @@
+---
+sidebar_position: 2
+description: The decision matrix, the criteria and their weights, passed to ApplyData.
+---
+
+# Describing the problem
+
+`ApplyData` takes the whole decision problem: a matrix of numbers and one criterion per column.
+
+```csharp
+new PipelineBuilder<double>()
+    .ApplyData(problem =>
+    {
+        problem.WithMatrix(matrix);
+        problem.AddCriterion(c => c.WithName("Battery")
+            .WithType(CriterionType.Benefit).WithWeight(0.5));
+        // ... one AddCriterion per column
+    });
+```
+
+## The matrix
+
+One row per alternative, one column per criterion. Enter raw values in their own units; scaling them
+is the job of the [normalization step](../normalization.md).
+
+|  | Battery (h) | Weight (kg) | Price |
+| --- | ---: | ---: | ---: |
+| Laptop A | 20 | 2.0 | 30 000 |
+| Laptop B | 23 | 2.8 | 28 000 |
+| Laptop C | 30 | 1.5 | 29 000 |
+
+```csharp
+problem.WithMatrix(new double[,]
+{
+    { 20, 2.0, 30000 },
+    { 23, 2.8, 28000 },
+    { 30, 1.5, 29000 },
+});
+```
+
+If your data is a list of objects, pass one array per row instead. This overload, and the one that
+takes a Math.NET `Matrix<T>`, are extension methods in `McdaToolkit.Core.Builders`:
+
+```csharp
+using McdaToolkit.Core.Builders;
+
+record Laptop(string Name, double Battery, double Weight, double Price);
+
+Laptop[] laptops =
+[
+    new("Laptop A", 20, 2.0, 30000),
+    new("Laptop B", 23, 2.8, 28000),
+    new("Laptop C", 30, 1.5, 29000),
+];
+
+problem.WithMatrix(laptops.Select(l => new[] { l.Battery, l.Weight, l.Price }));
+```
+
+Results come back in the same order as the rows, so `laptops[i]` matches the `i`-th entry of the
+result.
+
+## Criteria
+
+Call `AddCriterion` once per column, in column order. The first call describes column 0, the second
+column 1, and so on.
+
+| Setter | Meaning |
+| --- | --- |
+| `WithType` | Required. `CriterionType.Benefit` if higher is better, `CriterionType.Cost` if lower is better. |
+| `WithWeight` | Required. How much the criterion counts. All weights must add up to 1. |
+| `WithName` | Optional. A label for your own use; methods don't read it. |
+
+:::warning
+`Build()` doesn't check that every criterion has a type. A criterion without `WithType` makes
+`Execute` throw an `InvalidOperationException` when the normalization step reaches it.
+:::
+
+## Weights
+
+`Build()` fails unless the weights add up to 1, allowing for floating-point rounding (ten criteria
+at `0.1` each pass). If you think of importance as points rather than fractions, divide by the total
+when you add the criteria:
+
+```csharp
+(string Name, CriterionType Type, double Points)[] criteria =
+[
+    ("Battery", CriterionType.Benefit, 5),
+    ("Weight",  CriterionType.Cost,    2),
+    ("Price",   CriterionType.Cost,    3),
+];
+var total = criteria.Sum(c => c.Points);
+
+foreach (var (name, type, points) in criteria)
+    problem.AddCriterion(c => c.WithName(name).WithType(type).WithWeight(points / total));
+```
+
+This gives the weights 0.5, 0.2 and 0.3.
+
+## Number type
+
+The type argument of `PipelineBuilder<T>` sets the number type for the matrix, the weights and the
+results. Use `double` or `float`. The matrix library underneath supports no other types, so
+anything else, such as `Half`, throws as soon as you call `WithMatrix`.
+
+```csharp
+var built = new PipelineBuilder<float>()
+    .ApplyData(problem =>
+    {
+        problem.WithMatrix(new float[,] { { 20, 2.0f }, { 30, 1.5f } });
+        problem.AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(0.6f));
+        problem.AddCriterion(c => c.WithType(CriterionType.Cost).WithWeight(0.4f));
+    })
+    .Build();
+```

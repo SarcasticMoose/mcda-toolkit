@@ -1,0 +1,111 @@
+/* Kept in the same light style as IntroOverview: hairlines, one teal accent. */
+
+.readout {
+  margin: 1.25rem 0 1.75rem;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: 1.5ch max-content minmax(60px, 1fr) 5ch max-content;
+  column-gap: 14px;
+  row-gap: 10px;
+  align-items: center;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+.row {
+  display: contents;
+}
+
+.idx,
+.score {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.score {
+  text-align: right;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.name {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.86rem;
+}
+
+.bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.tag {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--accent-teal-light) !important;
+  font-size: 0.72rem !important;
+  white-space: nowrap;
+}
+
+/* empty cell keeps the grid aligned for rows without a tag */
+.row:not(.best)::after {
+  content: '';
+}
+
+.best .name,
+.best .score {
+  color: #f5f7f6;
+}
+
+.best .idx {
+  color: var(--accent-teal-light);
+}
+
+.best .bar > span {
+  background: var(--accent-teal-light);
+}
+
+.caption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.caption code {
+  font-size: 0.72rem;
+}
+
+/* Narrow: the tag moves under the bar */
+@media (max-width: 640px) {
+  .rows {
+    grid-template-columns: 1.5ch max-content minmax(40px, 1fr) 5ch;
+  }
+
+  .row:not(.best)::after {
+    content: none;
+  }
+
+  .tag {
+    grid-column: 2 / -1;
+    margin-top: -4px;
+  }
+}

@@ -3,6 +3,7 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import extensionPackagesPlugin from "./plugins/extensionPackages";
 
 async function fetchLatestNugetVersion(packageId: string, fallback: string): Promise<string> {
   try {
@@ -61,7 +62,8 @@ export default async function createConfig(): Promise<Config> {
           sidebarPath: require.resolve('./sidebar-api.js'),
         },
       ],
-      require.resolve('docusaurus-lunr-search')
+      require.resolve('docusaurus-lunr-search'),
+      extensionPackagesPlugin,
     ],
 
     stylesheets: [

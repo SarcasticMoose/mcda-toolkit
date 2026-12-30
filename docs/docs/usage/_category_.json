@@ -2,6 +2,7 @@
   "label": "Usage",
   "position": 4,
   "link": {
-    "type": "generated-index"
+    "type": "generated-index",
+    "description": "How the pipeline works: describing a problem, normalizing the data and running a method."
   }
 }

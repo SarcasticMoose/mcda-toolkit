@@ -1,82 +1,72 @@
 ---
 sidebar_position: 1
+description: The five steps every ranking goes through, on one worked example.
 ---
 
 # Overview
 
-The Pipeline is the central integration point for the entire MCDA process. Every stage of a decision analysis — from input data through method execution to the final ranking — flows through it.
+Every ranking goes through the same five steps, in this order:
 
-## Quick example
+1. **Describe the problem** with `ApplyData`: the matrix and the criteria. See [Describing the problem](./problem.mdx).
+2. **Add preprocessing steps**, such as `ApplyNormalizationStep`. See [Normalization](../normalization.md).
+3. **Build**: `Build()` validates the input and gives you an executor. See [Build and execute](./build-and-execute.mdx).
+4. **Run a method** with `executor.Execute(method)`.
+5. **Read the result** from `Solution`.
+
+This page follows one example through all five. It's the program from
+[First ranking](../../get-started/first-ranking.mdx), with each step marked.
+
+## In code
 
 ```csharp
-var matrix = new[,]
-{
-    { 20, 2, 30000 },
-    { 15, 2.2, 32000 },
-    { 18, 3, 32100 },
-    { 23, 2.8, 28000 },
-    { 30, 1.5, 29000 },
-};
-var pipelineExecutor = new PipelineBuilder<double>()
+var built = new PipelineBuilder<double>()
+    // 1. Describe the problem
     .ApplyData(problem =>
     {
-        problem.WithMatrix(matrix);
-        problem.AddCriterion(c =>
+        problem.WithMatrix(new double[,]
         {
-            c.WithName("Weight 1");
-            c.WithType(CriterionType.Benefit);
-            c.WithWeight(0.5);
+            { 20, 2.0, 30000 },   // Laptop A: battery (h), weight (kg), price
+            { 23, 2.8, 28000 },   // Laptop B
+            { 30, 1.5, 29000 },   // Laptop C
         });
-        problem.AddCriterion(c =>
-        {
-            c.WithName("Weight 2");
-            c.WithType(CriterionType.Cost);
-            c.WithWeight(0.2);
-        });
-        problem.AddCriterion(c =>
-        {
-            c.WithName("Weight 3");
-            c.WithType(CriterionType.Cost);
-            c.WithWeight(0.3);
-        });
+        problem.AddCriterion(c => c.WithName("Battery")
+            .WithType(CriterionType.Benefit).WithWeight(0.5));
+        problem.AddCriterion(c => c.WithName("Weight")
+            .WithType(CriterionType.Cost).WithWeight(0.2));
+        problem.AddCriterion(c => c.WithName("Price")
+            .WithType(CriterionType.Cost).WithWeight(0.3));
     })
-    .ApplyNormalizationStep(configure => configure.WithMethod(NormalizationMethod.Vector))
+    // 2. Add preprocessing steps
+    .ApplyNormalizationStep(n => n.WithMethod(NormalizationMethod.Vector))
+    // 3. Build and validate
     .Build();
 
-var vikor = new VikorMethodBuilder<double>()
-    .WithParameters(parameters => parameters.WithV(0.5))
-    .Build();
+if (!built.IsSuccess(out var executor, out var error))
+{
+    Console.WriteLine(error.Message);
+    return;
+}
 
-if (!pipelineExecutor.IsSuccess(out var executor)) return;
-var ranking = executor.Execute(vikor);
-if (!ranking.IsSuccess(out var solved)) return;    // method + data passed at execution time
+// 4. Run a method
+var topsis = new TopsisMethodBuilder<double>().Build();
+if (!executor.Execute(topsis).IsSuccess(out var solved)) return;
+
+// 5. Read the result
+var scores = solved.Solution.Alternatives;          // one entry per laptop, in input order
+var best = solved.Solution.BestAlternativeIndex;    // 1-based: 3 = Laptop C
 ```
 
-## Process-oriented design
+## The data at each step
 
-The entire MCDA workflow is oriented around the Pipeline. Individual building blocks — data, normalizers, methods — exist to be composed into a pipeline, not used as standalone entry points.
+This is what the numbers look like as they pass through the pipeline above:
 
-## Motivation
+|  | Input | After normalization | Score |
+| --- | :---: | :---: | :---: |
+| Laptop A | 20 · 2.0 · 30 000 | 0.468 · 0.524 · 0.000 | 0.259 |
+| Laptop B | 23 · 2.8 · 28 000 | 0.538 · 0.000 · 0.894 | 0.589 |
+| Laptop C | 30 · 1.5 · 29 000 | 0.701 · 0.852 · 0.447 | **0.647** |
 
-The pipeline API was introduced to provide a structured way of defining and executing an MCDA workflow. Before its introduction, the evaluation process was assembled manually at each call site, which led to several limitations:
-
-- **Lack of a common workflow.** Each evaluation defined its own execution sequence, making the overall process inconsistent across applications.
-- **Implicit execution order.** The required order of operations was not enforced, allowing processing steps to be omitted or executed in an incorrect sequence.
-- **Distributed orchestration.** Coordination between individual stages was handled by application code rather than encapsulated within the library.
-
-The pipeline addresses these issues by representing the complete evaluation process as a single, configurable execution flow.
-
-## Before Pipeline (≤ 4.x)
-
-In versions prior to 5.0, the library did not provide a pipeline abstraction. Consumers were responsible for orchestrating every stage of the evaluation manually:
-
-1. Prepare the decision problem.
-2. Configure and instantiate an MCDA method.
-3. Execute the method.
-4. Retrieve and process the results.
-
-Although functional, this approach provided no shared structure for expressing the workflow and relied entirely on the caller to coordinate each step correctly.
-
-Starting with **version 5.0**, the Pipeline became the recommended way to define and execute an evaluation. It encapsulates the entire workflow in a single object, improving readability, maintainability, and extensibility.
-
-If you are upgrading from an earlier version, see the [migration guide](../../migration/v5.md) for details about the changes and migration steps.
+After [normalization](../normalization.md) every column is on the same scale and higher is better in
+all of them, including weight and price. The method only sees this normalized matrix and the weights.
+How to fill in the matrix and criteria is on [Describing the problem](./problem.mdx); validation and
+reading results are on [Build and execute](./build-and-execute.mdx).

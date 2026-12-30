@@ -1,6 +1,11 @@
-# TOPSIS (Technique for Order of Preference by Similarity to Ideal Solution)
+---
+package: McdaToolkit.Extensions.Algorithms.Topsis
+package_description: The TOPSIS method.
+---
 
-TOPSIS ranks alternatives by how close they are to the best possible values on every criterion and how far they are from the worst ones.
+# TOPSIS
+
+TOPSIS (Technique for Order of Preference by Similarity to Ideal Solution) ranks alternatives by how close they are to the best possible values on every criterion and how far they are from the worst ones.
 
 ## Installation
 
@@ -23,10 +28,6 @@ Then run it with an executor:
 var ranking = executor.Execute(topsis);
 ```
 
-:::note
-TOPSIS works on the matrix produced by the pipeline and treats every criterion as a benefit criterion. Add a normalization step before it, usually vector normalization, so that criteria are on comparable scales and cost criteria are turned into benefit criteria.
-:::
-
 ## How it works
 
 1. Each normalized value is multiplied by the weight of its criterion: `vᵢⱼ = wⱼ · rᵢⱼ`.
@@ -43,14 +44,16 @@ Alternatives are ranked by descending C, so higher is better.
 - `Alternatives`: `DistanceToIdeal` (D⁺), `DistanceToAntiIdeal` (D⁻) and `Score` (C) for each alternative, in input order
 - `BestAlternativeIndex`: 1-based index of the alternative with the highest score; if several are tied, the first of them
 
+For the laptops from [First ranking](../../get-started/first-ranking.mdx), with `Vector` normalization:
+
+|  | D⁺ | D⁻ | Score |
+| --- | :---: | :---: | :---: |
+| Laptop A | 0.300 | 0.105 | 0.259 |
+| Laptop B | 0.189 | 0.271 | 0.589 |
+| Laptop C | 0.134 | 0.246 | **0.647** |
+
+`BestAlternativeIndex` is `3`, Laptop C.
+
 ## Parameters
 
 TOPSIS has no parameters. Normalization is configured in the pipeline.
-
-## Numerical stability
-
-For finite input the method always returns finite results that do not depend on the scale of the data:
-
-- D⁺ and D⁻ are computed with a scaled sum of squares, as in BLAS `nrm2`. Each difference is divided by the largest absolute difference before squaring, and the result is scaled back at the end. Very large or very small values therefore never overflow to `Infinity` or underflow to `0`, which matters mostly for `float` or unnormalized data.
-- If D⁺ = D⁻ = 0, which happens when all alternatives are identical, the score is `0.5` instead of `0 / 0`.
-- Scores that are equal up to rounding errors (128 ulp) count as a tie, and `BestAlternativeIndex` picks the first of them. Rounding noise does not decide the best alternative.

@@ -10,7 +10,7 @@ dotnet add package McdaToolkit
 ## Extensions
 
 The core package is intentionally minimal and does not include all available features.
-Additional functionality (such as MCDA methods, pipeline steps etc.) is provided via separate NuGet packages:
+Decision methods are provided as separate NuGet packages:
 
 ```
 McdaToolkit.Extensions.*
@@ -20,51 +20,60 @@ Install only the extensions you need for your use case.
 
 Example:
 ```bash
-dotnet add package McdaToolkit.Extensions.Vikor
+dotnet add package McdaToolkit.Extensions.Algorithms.Vikor
 ```
 
 ## Example usage (VIKOR)
 
-Below is an example of a complete MCDA pipeline using the VIKOR method:
+Below is a complete MCDA pipeline that ranks three laptops with the VIKOR method:
 
 ```csharp
-var pipelineExecutor = new PipelineBuilder<double>()
-    .ApplyData(data =>
+using McdaToolkit.Core;
+using McdaToolkit.Normalization;
+using McdaToolkit.Normalization.Steps;
+using McdaToolkit.Pipeline;
+using McdaToolkit.Extensions.Algorithms.Vikor;
+
+string[] laptops = ["Laptop A", "Laptop B", "Laptop C"];
+
+var built = new PipelineBuilder<double>()
+    .ApplyData(problem =>
     {
-        data.WithMatrix(new[,]
+        // One row per alternative, one column per criterion.
+        problem.WithMatrix(new double[,]
         {
-            { 690, 10.1 },
-            { 590, 3.9 },
-            { 600, 3.6 },
-            { 620, 3.8 },
-            { 700, 2.8 },
-            { 650, 4.0 },
+            // battery (h), weight (kg), price
+            { 20, 2.0, 30000 },
+            { 23, 2.8, 28000 },
+            { 30, 1.5, 29000 },
         });
-        data.AddCriterion(criterion =>
-        {
-            criterion.WithWeight(0.2);
-            criterion.WithType(CriterionType.Benefit);
-            criterion.WithName("Weight 1");
-        });
-        data.AddCriterion(criterion =>
-        {
-            criterion.WithWeight(0.80);
-            criterion.WithType(CriterionType.Benefit);
-            criterion.WithName("Weight 2");
-        });
+        problem.AddCriterion(c => c.WithName("Battery")
+            .WithType(CriterionType.Benefit).WithWeight(0.5));
+        problem.AddCriterion(c => c.WithName("Weight")
+            .WithType(CriterionType.Cost).WithWeight(0.2));
+        problem.AddCriterion(c => c.WithName("Price")
+            .WithType(CriterionType.Cost).WithWeight(0.3));
     })
-    .AddNormalizationStep(configure => configure.WithMethod(NormalizationMethod.Vector))
+    .ApplyNormalizationStep(n => n.WithMethod(NormalizationMethod.Vector))
     .Build();
+
+if (!built.IsSuccess(out var executor, out var buildError))
+{
+    Console.WriteLine($"Invalid input: {buildError.Message}");
+    return;
+}
 
 var vikor = new VikorMethodBuilder<double>()
-    .WithParameters(parameters => parameters.WithV(0.1))
+    .WithParameters(p => p.WithV(0.5))
     .Build();
 
-if (!pipelineExecutor.IsSuccess(out var executor)) return;
-var ranking = executor.Execute(vikor)
-if (!ranking.IsSuccess(out var solved)) return;
-
+if (executor.Execute(vikor).IsSuccess(out var byVikor))
+{
+    var best = byVikor.Solution.BestAlternativeIndex;   // int?, 1-based
+    Console.WriteLine(best is int b ? $"VIKOR best: {laptops[b - 1]}" : "VIKOR: no clear winner");
+}
 ```
+
 ## Next steps
 
 See the full [documentation](https://sarcasticmoose.github.io/mcda-toolkit) for more details

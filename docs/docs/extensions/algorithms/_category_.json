@@ -3,5 +3,6 @@
   "position": 2,
   "link": {
     "type": "generated-index"
-  }
+  },
+  "description": "The decision methods, each in its own package."
 }

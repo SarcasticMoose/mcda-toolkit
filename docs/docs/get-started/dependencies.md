@@ -1,5 +1,7 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
+# Folded into installation.mdx; this file can be deleted.
+unlisted: true
 ---
 
 # Dependencies

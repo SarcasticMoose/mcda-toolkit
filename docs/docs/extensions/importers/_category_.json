@@ -1,7 +1,6 @@
 {
   "label": "Importers",
   "position": 4,
-  "link": {
-    "type": "generated-index"
-  }
+  "link": null,
+  "description": "Planned: reading the decision matrix from CSV, JSON and XML."
 }

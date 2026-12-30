@@ -1,10 +1,13 @@
-# PROMETHEE II (Preference Ranking Organization METHod for Enrichment of Evaluations)
+---
+package: McdaToolkit.Extensions.Algorithms.Promethee
+package_description: The PROMETHEE II method.
+---
 
-PROMETHEE II is an outranking method. Alternatives are compared **pairwise** on every criterion, the strength of preference is expressed by a **preference function**, and the weighted preferences are aggregated into **outranking flows**. PROMETHEE II gives a complete ranking by the **net flow**.
+# PROMETHEE II
 
-## Instalation
+PROMETHEE II (Preference Ranking Organization METHod for Enrichment of Evaluations) compares alternatives in pairs on every criterion. A preference function turns each difference into a degree of preference, and the weighted preferences add up to a net flow that gives a complete ranking.
 
-To use the PROMETHEE II method, you need to install the `McdaToolkit.Extensions.Algorithms.Promethee` package:
+## Installation
 
 ```bash
 dotnet add package McdaToolkit.Extensions.Algorithms.Promethee
@@ -12,58 +15,63 @@ dotnet add package McdaToolkit.Extensions.Algorithms.Promethee
 
 ## Usage
 
-To use the PROMETHEE II method, create an instance of `Promethee2Method` via the `Promethee2MethodBuilder`.
+Create the method with `Promethee2MethodBuilder`:
 
 ```csharp
 var promethee = new Promethee2MethodBuilder<double>()
     .WithPreferenceFunction(f => f.VShape(0.3))          // default for every criterion
     .WithPreferenceFunction(1, f => f.Linear(0.05, 0.4)) // second criterion (0-based index)
-    .WithPreferenceFunction(3, f => f.Usual())           // fourth criterion
     .Build();
 ```
 
-Evaluate alternatives using the `Execute` method of the executor:
+Then run it with an executor:
 
 ```csharp
-/// with previously created executor
 var ranking = executor.Execute(promethee);
 ```
 
-Without any configuration every criterion uses the usual preference function.
+Without `WithPreferenceFunction`, every criterion uses the usual preference function.
 
-:::note
-PROMETHEE II works on the matrix produced by the pipeline and treats every criterion as a benefit criterion. Add a normalization step so that cost criteria are transformed before the method runs. Thresholds are expressed in the units of the **normalized** matrix (e.g. in [0, 1] for min-max normalization).
+Thresholds are in the units of the **normalized** matrix, for example between 0 and 1 after `MinMax`.
+
+## How it works
+
+1. For every pair of alternatives (a, b) and every criterion j, the difference is `dⱼ(a, b) = gⱼ(a) − gⱼ(b)`.
+2. The preference function of the criterion maps it to a degree `Pⱼ(a, b) = Fⱼ(dⱼ(a, b))` between 0 and 1. For `d ≤ 0` it is always 0.
+3. The weighted degrees add up to the preference index `π(a, b) = Σⱼ wⱼ · Pⱼ(a, b)`.
+4. With n alternatives, the flows of each alternative are:
+
+   - positive (leaving) flow `φ⁺(a) = Σ_b π(a, b) / (n − 1)`: how strongly a outranks the others,
+   - negative (entering) flow `φ⁻(a) = Σ_b π(b, a) / (n − 1)`: how strongly a is outranked,
+   - net flow `φ(a) = φ⁺(a) − φ⁻(a)`.
+
+The net flow lies in [−1, 1], and the net flows of all alternatives add up to 0. Alternatives are ranked by descending φ, so higher is better.
+
+### Result
+
+`Execute` returns a `Promethee2MethodResult<TValue>` with:
+
+- `Alternatives`: `PositiveFlow` (φ⁺), `NegativeFlow` (φ⁻) and `NetFlow` (φ) for each alternative, in input order
+- `BestAlternativeIndex`: 1-based index of the alternative with the highest net flow; if several are tied, the first of them
+
+For the laptops from [First ranking](../../get-started/first-ranking.mdx), with `MinMax` normalization and the default preference function:
+
+|  | φ⁺ | φ⁻ | φ |
+| --- | :---: | :---: | :---: |
+| Laptop A | 0.100 | 0.900 | −0.800 |
+| Laptop B | 0.550 | 0.450 | 0.100 |
+| Laptop C | 0.850 | 0.150 | **0.700** |
+
+`BestAlternativeIndex` is `3`, Laptop C.
+
+:::caution
+PROMETHEE II requires at least 2 alternatives. Executing it with fewer throws an `ArgumentException`. So does a preference function set for a criterion index outside `0` to `criteria count − 1`.
 :::
 
-## Core idea
-
-### Evaluation process
-
-#### 1. Pairwise differences
-For every pair of alternatives (a, b) and every criterion j:
-
-`dⱼ(a, b) = gⱼ(a) − gⱼ(b)`
-
-#### 2. Preference degrees
-The difference is mapped to a preference degree `Pⱼ(a, b) = Fⱼ(dⱼ(a, b)) ∈ [0, 1]` by the preference function of the criterion. For `d ≤ 0` the preference is always `0`.
-
-#### 3. Aggregated preference index
-
-`π(a, b) = Σⱼ wⱼ · Pⱼ(a, b)`
-
-#### 4. Outranking flows
-With n alternatives:
-
-- **φ⁺(a) (positive, leaving flow)** = `Σ_b π(a, b) / (n − 1)` – how strongly a outranks the others
-- **φ⁻(a) (negative, entering flow)** = `Σ_b π(b, a) / (n − 1)` – how strongly a is outranked
-- **φ(a) (net flow)** = `φ⁺(a) − φ⁻(a)`
-
-`φ(a) ∈ [−1, 1]` when the weights sum to 1, and the net flows of all alternatives sum to 0. Alternatives are ranked by descending values of **φ**: higher values are better.
-
-### Preference functions
+## Preference functions
 
 | Builder method | Type | P(d) for d &gt; 0 | Parameters |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `Usual()` | I – usual | `1` | – |
 | `UShape(q)` | II – quasi-criterion | `0` if d ≤ q, else `1` | q ≥ 0 |
 | `VShape(p)` | III – linear preference | `d / p` if d ≤ p, else `1` | p &gt; 0 |
@@ -71,38 +79,8 @@ With n alternatives:
 | `Linear(q, p)` | V – linear with indifference | `0` if d ≤ q, `(d − q) / (p − q)` if d ≤ p, else `1` | 0 ≤ q &lt; p |
 | `Gaussian(s)` | VI – Gaussian | `1 − exp(−d² / (2s²))` | s &gt; 0 |
 
-- **q (indifference threshold)** – the largest difference considered negligible,
-- **p (preference threshold)** – the smallest difference considered decisive,
-- **s** – the inflection point of the Gaussian curve, usually between q and p.
+- **q**, the indifference threshold: the largest difference that still counts as no difference.
+- **p**, the preference threshold: the smallest difference that counts as a full preference.
+- **s**: the inflection point of the Gaussian curve, usually between q and p.
 
 Invalid thresholds (negative, zero where a positive value is required, `NaN`, infinite, or q ≥ p) throw an `ArgumentOutOfRangeException` when `WithPreferenceFunction` is called.
-
-### Result representation
-
-PROMETHEE II produces a dedicated result type:
-
-`Promethee2MethodResult<TValue>`
-
-which contains:
-- `Alternatives` – values computed for each alternative, in input order:
-  - `PositiveFlow` (φ⁺),
-  - `NegativeFlow` (φ⁻),
-  - `NetFlow` (φ),
-- `BestAlternativeIndex` – 0-based index of the alternative with the highest net flow (the first one if several are tied).
-
-:::caution
-PROMETHEE II requires at least 2 alternatives. Executing it with fewer throws an `ArgumentException`, as does configuring a preference function for a criterion index outside the range `0` to `criteria count − 1`.
-:::
-
-## Numerical stability
-
-The implementation is designed to always produce finite results for finite input:
-
-- **Rounding noise is indifference.** A difference that is zero or within rounding noise relative to the compared values (128 ulp) counts as `d = 0`. Values equal in exact arithmetic, such as `0.1 + 0.2` and `0.3`, do not create a full preference with the usual, U-shape or level functions.
-- **Tolerant thresholds.** The U-shape and level functions compare the difference with q and p using the same relative tolerance, so a difference equal to a threshold in exact arithmetic is not flipped by rounding errors. The check is relative, so it works the same for data of any magnitude.
-- **No division by zero.** Thresholds are validated, so `d / p` and `(d − q) / (p − q)` never divide by zero.
-- **Overflow gives full preference.** If subtracting two evaluations overflows to `Infinity`, every preference function returns `1` instead of `NaN`.
-- **Gaussian function.** d is divided by s before squaring, so a tiny s cannot underflow to `0 / 0`, and `1 − exp(x)` is computed with an accurate `expm1`, so small differences keep their relative precision.
-- **Antisymmetric net flows.** The net preference `π(a, b) − π(b, a)` is computed once per pair and added to one alternative and subtracted from the other. The net flow is not obtained by subtracting two nearly equal flows, identical alternatives get identical flows, and the net flows sum to zero.
-- **Compensated summation.** Flows are accumulated with Neumaier summation, so their error does not grow with the number of alternatives.
-- **Deterministic ties.** Alternatives whose net flows are equal up to the tolerance are resolved in input order.

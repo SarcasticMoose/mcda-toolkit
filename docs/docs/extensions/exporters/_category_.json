@@ -1,7 +1,6 @@
 {
   "label": "Exporters",
   "position": 4,
-  "link": {
-    "type": "generated-index"
-  }
+  "link": null,
+  "description": "Planned: writing results to CSV, JSON and XML."
 }

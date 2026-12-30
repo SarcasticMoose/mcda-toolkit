@@ -3,6 +3,7 @@
   "position": 1,
   "link": {
     "type": "generated-index",
-    "description": "Pipeline provides a unified way to compose and execute a full decision analysis flow — from data preparation to final ranking — without managing individual steps manually."
-  }
+    "description": "Every ranking goes through the same steps: describe the problem, normalize, build, execute."
+  },
+  "description": "Describing the problem, building and running the pipeline, and how its parts fit together."
 }

@@ -1,0 +1,67 @@
+.flow {
+  position: relative;
+  margin: 1.5rem 0 2rem;
+  padding: 0 0 0 1.75rem;
+  list-style: none;
+}
+
+/* Thin vertical line through the dots */
+.flow::before {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  bottom: 0.55rem;
+  left: 5px;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(79, 221, 191, 0.5), rgba(255, 255, 255, 0.08));
+}
+
+.step {
+  position: relative;
+  margin: 0 0 1.4rem !important;
+}
+
+.step:last-child {
+  margin-bottom: 0 !important;
+}
+
+.dot {
+  position: absolute;
+  top: 0.45rem;
+  left: calc(-1.75rem + 1px);
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgba(79, 221, 191, 0.7);
+  border-radius: 50%;
+  background: #0b0f14;
+}
+
+.step:first-child .dot,
+.step:last-child .dot {
+  background: #4fddbf;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.title {
+  color: #f5f7f6;
+  font-weight: 600;
+}
+
+.api {
+  padding: 1px 6px !important;
+  font-size: 0.75rem !important;
+}
+
+.text {
+  max-width: 620px;
+  margin: 0.25rem 0 0 !important;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+  line-height: 1.6 !important;
+}

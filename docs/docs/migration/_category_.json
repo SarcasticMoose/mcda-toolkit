@@ -2,6 +2,7 @@
   "label": "Migration",
   "position": 5,
   "link": {
-    "type": "generated-index"
+    "type": "generated-index",
+    "description": "Moving an existing project from versions before 5.0 to the pipeline API."
   }
 }

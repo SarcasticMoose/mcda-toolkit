@@ -1,0 +1,126 @@
+---
+sidebar_position: 2
+description: A complete console program that ranks three alternatives with a decision method.
+---
+
+import { ResultReadout } from '@site/src/components/GetStarted';
+
+# First ranking
+
+This page builds a console program that picks the best of three laptops. It assumes the `McdaToolkit`
+and `McdaToolkit.Extensions.Algorithms.Topsis` packages are [installed](./installation.mdx).
+
+## The problem
+
+Each laptop is described by three numbers. Longer battery life is better; lower weight and lower price
+are better. Battery life matters most.
+
+|  | Battery (h) | Weight (kg) | Price |
+| --- | ---: | ---: | ---: |
+| Laptop A | 20 | 2.0 | 30 000 |
+| Laptop B | 23 | 2.8 | 28 000 |
+| Laptop C | 30 | 1.5 | 29 000 |
+| *better when* | *higher* | *lower* | *lower* |
+| *weight* | *0.5* | *0.2* | *0.3* |
+
+In MCDA terms the laptops are the *alternatives* and the columns are the *criteria*. A criterion where higher is better is a `Benefit`, one where lower is better is a `Cost`, and the weights must add up to 1. The
+program enters the numbers in the same layout: one matrix row per laptop.
+
+## The program
+
+Replace `Program.cs` with:
+
+```csharp title="Program.cs"
+using McdaToolkit.Core;
+using McdaToolkit.Normalization;
+using McdaToolkit.Normalization.Steps;
+using McdaToolkit.Pipeline;
+using McdaToolkit.Extensions.Algorithms.Topsis;
+
+string[] laptops = ["Laptop A", "Laptop B", "Laptop C"];
+
+var built = new PipelineBuilder<double>()
+    .ApplyData(problem =>
+    {
+        // One row per alternative, one column per criterion.
+        problem.WithMatrix(new double[,]
+        {
+            // battery (h), weight (kg), price
+            { 20, 2.0, 30000 },
+            { 23, 2.8, 28000 },
+            { 30, 1.5, 29000 },
+        });
+        problem.AddCriterion(c => c.WithName("Battery")
+            .WithType(CriterionType.Benefit).WithWeight(0.5));
+        problem.AddCriterion(c => c.WithName("Weight")
+            .WithType(CriterionType.Cost).WithWeight(0.2));
+        problem.AddCriterion(c => c.WithName("Price")
+            .WithType(CriterionType.Cost).WithWeight(0.3));
+    })
+    .ApplyNormalizationStep(n => n.WithMethod(NormalizationMethod.Vector))
+    .Build();
+
+if (!built.IsSuccess(out var executor, out var buildError))
+{
+    Console.WriteLine($"Invalid input: {buildError.Message}");
+    return;
+}
+
+var topsis = new TopsisMethodBuilder<double>().Build();
+var ranked = executor.Execute(topsis);
+
+if (!ranked.IsSuccess(out var solved, out var runError))
+{
+    Console.WriteLine($"TOPSIS failed: {runError.Message}");
+    return;
+}
+
+var result = solved.Solution;
+var i = 0;
+foreach (var alt in result.Alternatives)
+    Console.WriteLine($"{laptops[i++]}: {alt.Score:F3}");
+
+Console.WriteLine($"Best: {laptops[result.BestAlternativeIndex - 1]}");
+```
+
+Run it with `dotnet run`:
+
+```text
+Laptop A: 0.259
+Laptop B: 0.589
+Laptop C: 0.647
+Best: Laptop C
+```
+
+What each part does:
+
+1. `ApplyData` describes the problem: the matrix and one `AddCriterion` call per column, in column order.
+2. `ApplyNormalizationStep` brings the columns to a common scale, so price in thousands doesn't
+   outweigh battery hours. Steps run in the order you add them.
+3. `Build()` validates the input and returns the executor that runs methods.
+4. `Execute(topsis)` runs the method on the prepared data. You can call `Execute` again on the same
+   executor with another method.
+
+## Reading the result
+
+For TOPSIS, `Solution` holds one entry per alternative and the position of the best one. `Score` is
+between 0 and 1, and higher is better. Laptop C wins because it has the longest battery life and is
+the lightest, and its price is close to the cheapest.
+
+<ResultReadout />
+
+Each entry also has `DistanceToIdeal` and `DistanceToAntiIdeal`, the two distances the score is
+computed from. The [TOPSIS page](../extensions/algorithms/topsis.mdx) explains them.
+
+## When the input is wrong
+
+`Build()` and `Execute()` don't throw on bad input. They return a failed `Result` (from
+[LightResults](https://jscarle.github.io/LightResults/)), which is why the program checks `IsSuccess`
+before going on. `Build()` fails when:
+
+- the matrix or the criteria are missing,
+- the number of criteria doesn't match the number of matrix columns,
+- the weights don't add up to 1.
+
+Change the price weight from `0.3` to `0.4` and the program prints the validation error instead of a
+ranking.

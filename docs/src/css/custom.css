@@ -1,5 +1,7 @@
 /* ─────────────────────────────────────────────
    DESIGN TOKENS
+   Shared with the homepage hero (src/pages/index.module.css):
+   teal → cyan accent, near-black surfaces, hairline borders.
 ──────────────────────────────────────────── */
 
 :root {
@@ -14,6 +16,16 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 12px;
+
+  --accent-teal: #25c2a0;
+  --accent-teal-light: #4fddbf;
+  --accent-cyan: #01c8f1;
+  --accent-gradient: linear-gradient(90deg, var(--accent-teal-light), var(--accent-cyan));
+
+  --surface-0: #0b0f14;
+  --surface-1: rgba(13, 18, 25, 0.82);
+  --hairline: rgba(255, 255, 255, 0.07);
+  --hairline-strong: rgba(255, 255, 255, 0.12);
 
   --glass-bg: rgba(255, 255, 255, 0.03);
   --glass-border: rgba(255, 255, 255, 0.08);
@@ -31,11 +43,14 @@
   --ifm-color-primary-lighter: #32d8b4;
   --ifm-color-primary-lightest: #4fddbf;
 
-  --ifm-background-color: #0b0f14;
+  --ifm-background-color: var(--surface-0);
   --ifm-background-surface-color: #0f1621;
-  --ifm-navbar-background-color: rgba(11, 15, 20, 0.85);
-  --ifm-font-color-base: rgba(255,255,255,0.87);
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  --ifm-navbar-background-color: rgba(11, 15, 20, 0.75);
+  --ifm-font-color-base: rgba(255, 255, 255, 0.8);
+  --ifm-heading-color: #f5f7f6;
+  --ifm-toc-border-color: var(--hairline);
+  --ifm-hr-border-color: var(--hairline);
+  --docusaurus-highlighted-code-line-bg: rgba(37, 194, 160, 0.1);
 }
 
 /* ─────────────────────────────────────────────
@@ -43,49 +58,145 @@
 ──────────────────────────────────────────── */
 
 [data-theme='dark'] .main-wrapper {
-  background: #0b0f14;
+  position: relative;
+  background: var(--surface-0);
+  isolation: isolate;
+  /* keep the decorative glow from widening the page on phones; clip keeps sticky sidebars working */
+  overflow-x: clip;
 }
 
+/* A quiet echo of the hero glow at the top of every docs page */
+[data-theme='dark'] .main-wrapper:has(.theme-doc-markdown)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -200px;
+  left: 50%;
+  width: 900px;
+  height: 500px;
+  transform: translateX(-35%);
+  background:
+    radial-gradient(closest-side at 40% 50%, rgba(37, 194, 160, 0.1), transparent 70%),
+    radial-gradient(closest-side at 65% 50%, rgba(1, 200, 241, 0.06), transparent 70%);
+  filter: blur(30px);
+  pointer-events: none;
+}
+
+/* The blur lives on a pseudo-element: backdrop-filter on .navbar itself would make it
+   the containing block of the fixed mobile sidebar and clip the hamburger menu to 60px. */
 [data-theme='dark'] .navbar {
+  background: transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+
+[data-theme='dark'] .navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ifm-navbar-background-color);
   backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  box-shadow: 0 1px 0 rgba(255,255,255,0.04);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+[data-theme='dark'] .navbar-sidebar {
+  background: var(--surface-0);
+}
+
+[data-theme='dark'] .navbar__link--active {
+  color: var(--accent-teal-light);
 }
 
 /* ─────────────────────────────────────────────
    TYPOGRAPHY
 ──────────────────────────────────────────── */
 
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  color: var(--ifm-heading-color);
+}
+
 .markdown h1 {
-  letter-spacing: -0.03em;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  margin-bottom: 1.5rem;
+}
+
+/* Short gradient rule under the page title, same as the hero window edge */
+.markdown header::after,
+.markdown > h1:first-child::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-top: 1rem;
+  border-radius: 2px;
+  background: var(--accent-gradient);
+  opacity: 0.85;
+}
+.markdown header h1::after {
+  content: none;
+}
+/* In docs the title sits in a <header>, so the rule comes after the h1 and
+   needs its own space before the first paragraph. */
+.markdown header h1 {
+  margin-bottom: 0;
+}
+.markdown header::after {
   margin-bottom: 1.75rem;
 }
 
 .markdown h2 {
-  letter-spacing: -0.02em;
-  margin-top: 48px;
-  margin-bottom: 16px;
-  position: relative;
+  font-size: 1.6rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hairline);
 }
 
-.markdown h2::before {
-  content: '';
-  position: absolute;
-  left: -1.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 3px;
-  height: 1.2em;
-  background: var(--ifm-color-primary);
-  border-radius: 2px;
-  opacity: 0.5;
+.markdown h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: 2rem;
 }
 
-.markdown p {
-  line-height: 1.8;
-  opacity: 0.87;
+.markdown p,
+.markdown li {
+  line-height: 1.75;
+}
+
+.markdown a:not(.card):not([class*='hash-link']) {
+  color: var(--accent-teal-light);
+  text-decoration: underline;
+  text-decoration-color: rgba(79, 221, 191, 0.35);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+.markdown a:not(.card):not([class*='hash-link']):hover {
+  text-decoration-color: currentColor;
+}
+
+/* ─────────────────────────────────────────────
+   BREADCRUMBS
+──────────────────────────────────────────── */
+
+[data-theme='dark'] .breadcrumbs__link {
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+[data-theme='dark'] .breadcrumbs__item--active .breadcrumbs__link {
+  background: rgba(37, 194, 160, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(37, 194, 160, 0.3);
+  color: var(--accent-teal-light);
 }
 
 /* ─────────────────────────────────────────────
@@ -93,8 +204,8 @@
 ──────────────────────────────────────────── */
 
 [data-theme='dark'] .theme-doc-sidebar-container {
-  border-right: 1px solid rgba(255,255,255,0.05);
-  background: #0b0f14;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--surface-0);
 }
 
 [data-theme='dark'] .menu {
@@ -102,100 +213,298 @@
 }
 
 [data-theme='dark'] .menu__link {
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 0.875rem;
-  color: rgba(255,255,255,0.6);
-  transition: 0.15s;
+  color: rgba(255, 255, 255, 0.58);
+  transition: background 0.15s, color 0.15s;
 }
 
 [data-theme='dark'] .menu__link:hover {
-  background: rgba(255,255,255,0.05);
-  color: rgba(255,255,255,0.9);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.92);
 }
 
-[data-theme='dark'] .menu__link--active {
-  background: rgba(37,194,160,0.1) !important;
-  color: #25c2a0 !important;
+/* Categories on the active path: just brighter text, no fill */
+[data-theme='dark'] .menu__list-item-collapsible--active,
+[data-theme='dark'] .menu__list-item-collapsible:hover {
+  background: transparent;
+}
+[data-theme='dark'] .menu__list-item-collapsible .menu__link--active {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.95) !important;
   font-weight: 600;
+}
+
+/* The current page: the only filled item */
+[data-theme='dark'] .menu__link--active:not(.menu__link--sublist) {
+  position: relative;
+  background: rgba(37, 194, 160, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(37, 194, 160, 0.22);
+  color: var(--accent-teal-light);
+  font-weight: 600;
+}
+
+/* Nested lists get a hairline guide */
+[data-theme='dark'] .menu__list .menu__list {
+  margin-left: 0.6rem;
+  padding-left: 0.4rem;
+  border-left: 1px solid var(--hairline);
+}
+
+[data-theme='dark'] .menu__caret::before,
+[data-theme='dark'] .menu__link--sublist-caret::after {
+  opacity: 0.45;
+  background-size: 1.6rem;
+}
+
+/* ─────────────────────────────────────────────
+   TABLE OF CONTENTS
+──────────────────────────────────────────── */
+
+[data-theme='dark'] .table-of-contents__link {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+[data-theme='dark'] .table-of-contents__link:hover,
+[data-theme='dark'] .table-of-contents__link--active {
+  color: var(--accent-teal-light);
 }
 
 /* ─────────────────────────────────────────────
    CODE
 ──────────────────────────────────────────── */
 
-[data-theme='dark'] .prism-code {
-  background: #0d1117 !important;
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: var(--radius-md);
-  font-size: 0.875rem;
-  line-height: 1.75;
+/* Code blocks look like the hero editor window, without the chrome */
+[data-theme='dark'] .theme-code-block {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--surface-1);
+  box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
 }
 
-/* inline code */
+[data-theme='dark'] .theme-code-block::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(79, 221, 191, 0.55), rgba(1, 200, 241, 0.55), transparent);
+  pointer-events: none;
+}
+
+[data-theme='dark'] .prism-code {
+  background: transparent !important;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+[data-theme='dark'] .theme-code-block pre {
+  background: transparent !important;
+}
+
+/* Title bar (```csharp title="Program.cs") styled like the hero tab */
+[data-theme='dark'] .theme-code-block [class*='codeBlockTitle'] {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+}
+
+[data-theme='dark'] .theme-code-block button[class*='copyButton'] {
+  border-color: var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Inline code: neutral chip, accent kept for links and active states */
 [data-theme='dark'] code:not([class]) {
-  background: rgba(37,194,160,0.08);
-  border: 1px solid rgba(37,194,160,0.15);
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
   padding: 0.1em 0.4em;
-  color: #4fddbf;
+  color: #bfeee2;
+  font-size: 0.85em;
+}
+
+/* ─────────────────────────────────────────────
+   TABS
+──────────────────────────────────────────── */
+
+[data-theme='dark'] .tabs {
+  border-bottom: 1px solid var(--hairline);
+}
+
+[data-theme='dark'] .tabs__item {
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+[data-theme='dark'] .tabs__item:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+[data-theme='dark'] .tabs__item--active {
+  border-bottom-color: var(--accent-teal);
+  color: var(--accent-teal-light);
 }
 
 /* ─────────────────────────────────────────────
    TABLES
 ──────────────────────────────────────────── */
 
+/* Markdown tables are wrapped in .table-scroll (src/theme/MDXComponents.tsx) so they can scroll
+   sideways on phones. Styled like the other lists on the site: no box, just hairlines between rows. */
+.table-scroll {
+  margin: 1.75rem 0 2.5rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+[data-theme='dark'] {
+  --ifm-table-head-background: transparent;
+  --ifm-table-stripe-background: transparent;
+  --ifm-table-border-color: var(--hairline);
+}
+
+[data-theme='dark'] table thead,
+[data-theme='dark'] table thead tr {
+  background: transparent !important;
+  border: 0;
+}
+
+/* Same spacing for a table that isn't wrapped (e.g. a dev server started before MDXComponents existed) */
+.markdown > table {
+  margin: 1.75rem 0 2.5rem !important;
+}
+
 [data-theme='dark'] table {
+  display: table;
   width: 100% !important;
+  margin: 0;
   border-collapse: collapse !important;
+  border: 0;
   background: transparent !important;
 }
 
+[data-theme='dark'] table tr {
+  background: transparent !important;
+  border: 0;
+}
+
+[data-theme='dark'] table th,
+[data-theme='dark'] table td {
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: middle;
+}
+
+/* Text columns stay left-aligned. Columns that Markdown gives an alignment (--: or :-:), i.e. the
+   number columns, are centred. The first column always holds row labels. */
+[data-theme='dark'] table th,
+[data-theme='dark'] table td {
+  text-align: left;
+}
+[data-theme='dark'] table th[style*='text-align']:not(:first-child),
+[data-theme='dark'] table td[style*='text-align']:not(:first-child) {
+  text-align: center !important;
+}
+
+[data-theme='dark'] table th:first-child,
+[data-theme='dark'] table td:first-child {
+  padding-left: 0;
+}
+
+/* a little room on the right so italic text isn't clipped by the scroll container */
+[data-theme='dark'] table th:last-child,
+[data-theme='dark'] table td:last-child {
+  padding-right: 0.3rem;
+}
+
 [data-theme='dark'] table th {
-  background: rgba(255,255,255,0.035) !important;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
+  background: transparent !important;
+  border-bottom-color: var(--hairline-strong);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 [data-theme='dark'] table td {
-  border-bottom: 1px solid rgba(255,255,255,0.05);
-  color: rgba(255,255,255,0.82);
+  color: rgba(255, 255, 255, 0.82);
 }
 
-[data-theme='dark'] table tr:hover td {
-  background: rgba(37,194,160,0.04);
+@media (max-width: 996px) {
+  [data-theme='dark'] table th,
+  [data-theme='dark'] table td {
+    padding: 0.5rem 0.45rem;
+    font-size: 0.82rem;
+  }
 }
 
 /* ─────────────────────────────────────────────
    ADMONITIONS
 ──────────────────────────────────────────── */
 
-[data-theme='dark'] .alert {
-  border-radius: var(--radius-md);
-  border-left: 4px solid;
-  background: var(--glass-bg);
-  box-shadow: inset 0 0 0 1px var(--glass-border);
-}
-
-.theme-admonition {
+[data-theme='dark'] .theme-admonition {
   position: relative;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(6px);
-  padding: 14px 18px;
+  padding: 14px 18px 14px 20px;
 }
 
-.theme-admonition::before {
-  content: "";
+[data-theme='dark'] .theme-admonition::before {
+  content: '';
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 3px;
-  background: linear-gradient(to bottom, #3ddc97, transparent);
-  border-radius: 3px;
+  width: 2px;
+  background: var(--admonition-accent, var(--accent-gradient));
+}
+
+[data-theme='dark'] .alert--info      { --admonition-accent: linear-gradient(to bottom, #01c8f1, transparent); }
+[data-theme='dark'] .alert--secondary { --admonition-accent: linear-gradient(to bottom, #25c2a0, transparent); }
+[data-theme='dark'] .alert--success   { --admonition-accent: linear-gradient(to bottom, #3ddc97, transparent); }
+[data-theme='dark'] .alert--warning   { --admonition-accent: linear-gradient(to bottom, #ffb020, transparent); }
+[data-theme='dark'] .alert--danger    { --admonition-accent: linear-gradient(to bottom, #ff5c7a, transparent); }
+
+/* ─────────────────────────────────────────────
+   CARDS & PAGINATION
+──────────────────────────────────────────── */
+
+[data-theme='dark'] .pagination-nav__link,
+[data-theme='dark'] .card {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  box-shadow: none;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+[data-theme='dark'] .pagination-nav__link:hover,
+[data-theme='dark'] a.card:hover {
+  border-color: rgba(37, 194, 160, 0.4);
+  background: rgba(37, 194, 160, 0.05);
+  transform: translateY(-1px);
+}
+
+[data-theme='dark'] .pagination-nav__sublabel {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.75rem;
+}
+
+[data-theme='dark'] .pagination-nav__label {
+  color: #f5f7f6;
 }
 
 /* ─────────────────────────────────────────────
@@ -232,5 +541,283 @@
 
 .markdown hr {
   margin: 32px 0;
-  opacity: 0.2;
+  border-color: var(--hairline);
+}
+
+/* ─────────────────────────────────────────────
+   SEARCH (docusaurus-lunr-search)
+──────────────────────────────────────────── */
+
+[data-theme='dark'] .navbar__search-input {
+  height: 2.1rem;
+  width: 15rem;
+  padding: 0 0.75rem 0 2.1rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.03);
+  background-position: 0.65rem center;
+  background-size: 1rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.85rem;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+[data-theme='dark'] .navbar__search-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+[data-theme='dark'] .navbar__search-input:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme='dark'] .navbar__search-input:focus {
+  outline: none;
+  border-color: rgba(37, 194, 160, 0.5);
+  background-color: rgba(37, 194, 160, 0.04);
+  box-shadow: 0 0 0 3px rgba(37, 194, 160, 0.12);
+}
+
+@media (max-width: 996px) {
+  [data-theme='dark'] .navbar__search-input {
+    width: 10rem;
+  }
+}
+
+/* Phones: icon-only search that widens while focused */
+@media (max-width: 600px) {
+  [data-theme='dark'] .navbar__search-input {
+    width: 2.1rem;
+    padding: 0 0 0 2rem;
+    background-position: center;
+    cursor: pointer;
+    transition: width 0.2s, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+  }
+
+  [data-theme='dark'] .navbar__search-input::placeholder {
+    color: transparent;
+  }
+
+  [data-theme='dark'] .navbar__search-input:focus {
+    width: 9.5rem;
+    padding-right: 0.5rem;
+    background-position: 0.6rem center;
+  }
+}
+
+/* Dropdown */
+[data-theme='dark'] .algolia-autocomplete .ds-dropdown-menu {
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: var(--radius-lg) !important;
+  background: rgba(13, 18, 25, 0.96) !important;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.9), 0 0 80px -40px rgba(37, 194, 160, 0.4) !important;
+  overflow: hidden;
+}
+
+[data-theme='dark'] .algolia-autocomplete .ds-dropdown-menu::before {
+  display: none;
+}
+
+[data-theme='dark'] .algolia-autocomplete .ds-dropdown-menu [class^='ds-dataset-'] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 6px !important;
+}
+
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-suggestion {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-suggestion--category-header {
+  border-bottom: 1px solid var(--hairline) !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-suggestion--wrapper {
+  border-radius: var(--radius-sm);
+}
+
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-suggestion--subcategory-column {
+  border-right: 1px solid var(--hairline) !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-suggestion--subcategory-column::before,
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-suggestion--content::before {
+  background: var(--hairline) !important;
+}
+
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-suggestion--title {
+  color: #f5f7f6 !important;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-suggestion--text {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-suggestion--highlight {
+  background: rgba(37, 194, 160, 0.14) !important;
+  box-shadow: none !important;
+  color: var(--accent-teal-light) !important;
+  border-radius: 3px;
+}
+
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-suggestion--text .algolia-docsearch-suggestion--highlight {
+  box-shadow: inset 0 -2px 0 0 rgba(79, 221, 191, 0.6) !important;
+  background: transparent !important;
+}
+
+[data-theme='dark'] .algolia-autocomplete .ds-cursor .algolia-docsearch-suggestion--wrapper,
+[data-theme='dark'] .algolia-autocomplete .ds-cursor .algolia-docsearch-suggestion--content {
+  background: rgba(37, 194, 160, 0.08) !important;
+}
+
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-suggestion--no-results {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+[data-theme='dark'] .algolia-autocomplete .algolia-docsearch-footer {
+  border-top: 1px solid var(--hairline);
+  background: transparent !important;
+  opacity: 0.5;
+}
+
+/* Matches highlighted on the page after following a result */
+[data-theme='dark'] .markdown mark {
+  background: rgba(37, 194, 160, 0.2);
+  color: inherit;
+  border-radius: 3px;
+}
+
+/* ─────────────────────────────────────────────
+   CATEGORY INDEX PAGES (generated-index) & DOC CARDS
+   Icons: src/theme/DocCard/Heading/Icon
+──────────────────────────────────────────── */
+
+[class*='generatedIndexPage_'] header {
+  margin-bottom: 2rem;
+}
+
+[class*='generatedIndexPage_'] header h1 {
+  margin-bottom: 0;
+  color: var(--ifm-heading-color);
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+[class*='generatedIndexPage_'] header::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-top: 1rem;
+  border-radius: 2px;
+  background: var(--accent-gradient);
+  opacity: 0.85;
+}
+
+[class*='generatedIndexPage_'] header p {
+  max-width: 640px;
+  margin: 1rem 0 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* Header text sits above the gradient rule */
+[class*='generatedIndexPage_'] header {
+  display: flex;
+  flex-direction: column;
+}
+[class*='generatedIndexPage_'] header p {
+  order: 2;
+}
+
+/* On category pages the cards become a plain list: one row per page, hairline between rows */
+[class*='generatedIndexPage_'] section.row {
+  display: block;
+  margin: 0 0 2.5rem;
+  border-top: 1px solid var(--hairline);
+}
+
+[class*='generatedIndexPage_'] section.row > article {
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 0;
+}
+
+[data-theme='dark'] .theme-doc-card-container {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.9rem;
+  align-items: center;
+  padding: 0.95rem 2.5rem 0.95rem 0.5rem !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--hairline) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background 0.15s;
+}
+
+[data-theme='dark'] .theme-doc-card-container:hover {
+  background: rgba(255, 255, 255, 0.025) !important;
+}
+
+/* Icon in the first column, title and description stacked in the second */
+.theme-doc-card-heading {
+  display: contents !important;
+}
+
+.theme-doc-card-icon {
+  grid-row: 1 / span 2;
+  margin: 0 !important;
+}
+
+.theme-doc-card-title {
+  grid-column: 2;
+  color: #f5f7f6;
+  font-size: 0.98rem !important;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.theme-doc-card-description {
+  grid-column: 2;
+  margin: 0.15rem 0 0 !important;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.84rem !important;
+  line-height: 1.5;
+  white-space: normal !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+[data-theme='dark'] .theme-doc-card-container::after {
+  content: '→';
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.25);
+  transition: transform 0.2s, color 0.2s;
+}
+
+[data-theme='dark'] .theme-doc-card-container:hover::after {
+  transform: translate(3px, -50%);
+  color: var(--accent-teal-light);
 }

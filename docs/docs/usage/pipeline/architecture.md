@@ -1,72 +1,58 @@
 ---
-sidebar_position: 2
+sidebar_position: 4
+description: The types behind the pipeline, how steps are chained, and where validation happens.
 ---
 
 # Architecture
 
-A pipeline consists of a sequence of operations represented by implementations of `IPipelineStep`. Each step belongs to one of two categories:
+The pipeline is a chain of four types. Each call moves you to the next one, so the steps can only be
+written in one order:
 
-| Type | Purpose | Execution order | Cardinality |
-|------|--------|----------------|-------------|
-| **Preprocessing step** | Data transformation (e.g. import, normalization) | Executed in registration order | Multiple |
-| **Terminal step** | Decision-making method | Executed after all preprocessing steps | Exactly one |
+| Call | Returns |
+| --- | --- |
+| `new PipelineBuilder<T>()` | `PipelineBuilder<T>` |
+| `.ApplyData(…)` | `AppliedDataPipelineBuilder<T>` |
+| `.Build()` | `Result<PipelineExecutor<T>>` |
+| `.Execute(method)` | `Result<McdaSolved<T, TResult>>` |
 
-```mermaid
-flowchart LR
-    D([Input data])
+Steps can only be added after `ApplyData`, because they work on the data, and there is no way to add
+a step to a built executor. `Execute` can be called as many times as you like.
 
-    subgraph Preprocessing steps
-        I[Importer]
-        N[Normalizer]
-        I --> N
-    end
+## Steps
 
-    M([Terminal step<br/>Decision method])
-    R([Result])
-
-    D --> I
-    N --> M
-    M --> R
-```
-
-## Preprocessing steps
-
-Preprocessing steps form a sequential processing chain. Each step implements `IPreProcessingStep<T>` receives the output of the previous step, applies a transformation, and forwards the result to the next step.
-The pipeline itself does not interpret the semantics of individual steps. It only enforces execution order based on registration.
-
-## Applied data builder
-
-After applying `ApplyData`, the builder transitions into an `AppliedDataPipelineBuilder<T>`. This represents a state in which the input data has already been bound to the pipeline configuration.
-
-In this state, the builder exposes functionality for registering preprocessing steps that operate on the already defined dataset. This ensures that all preprocessing operations are explicitly associated with a dataset context, and cannot be configured independently of it.
-
-As a result, preprocessing steps such as normalization, transformation, or feature preparation are applied in a controlled and predictable manner, directly within the context of the provided data.
-
-## Terminal step
-
-The terminal step is the decision method. It always runs last, after all preprocessing steps have completed, and receives the fully prepared matrix.
-
-The method is not registered in the builder — it's passed directly to `Execute()` along with the data:
+A preprocessing step implements `IPreProcessingStep<T>`:
 
 ```csharp
-var result = pipeline.Execute(method);
+public interface IPreProcessingStep<T> : IPipelineStep<T>
+    where T : struct, IFloatingPointIeee754<T>
+{
+    Result<McdaProblem<T>> Execute(McdaProblem<T> problem);
+}
 ```
 
-This means the same pipeline can run with different methods without rebuilding.
+It takes the problem (matrix and criteria) and returns a new one. The executor passes the output of
+each step to the next, in the order the steps were added. If a step returns a failure, the remaining
+steps and the method are skipped and `Execute` returns that failure.
 
-## Reusing a Pipeline
+Normalization is the only step at the moment. It comes with the `McdaToolkit` package and is added
+with `ApplyNormalizationStep`. Registering your own step isn't possible: the method that adds steps
+is internal.
 
-```csharp
-var resultA = pipeline.Execute(methodA);
-var resultB = pipeline.Execute(methodB);
-```
+## The method
 
-Useful when comparing multiple scenarios or methods through the same preprocessing configuration.
+The method is not a step. It is passed to `Execute`, runs once after all the steps, and receives the
+prepared problem. Methods implement `IMcdaMethod<T, TResult>`, and each one comes in its own package
+with its own result type. The interface is public so you can hold and pass methods around, but its
+`Execute` member is internal, so new methods can only come from the library itself.
 
-:::warning
-Changing preprocessing configuration requires rebuilding the pipeline. The builder does not expose mutation — all steps are fixed at `Build()` time.
-:::
+## Validation
 
-## Error handling
+All validation happens in `Build()`, once. `Execute` doesn't check the input again; it relies on the
+executor having been built from valid data. The checks are listed in
+[Build and execute](./build-and-execute.mdx#build).
 
-Data validation failures surface during `Execute()`. No state is retained between calls — a failed execution has no effect on the next one.
+## State
+
+The executor holds the original problem and the list of steps, and never changes them. Each step
+returns a copy of the problem with the new matrix, so every `Execute` call starts from the same input
+and gives the same result for the same method.

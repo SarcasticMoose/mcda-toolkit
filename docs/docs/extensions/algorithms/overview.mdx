@@ -39,6 +39,9 @@ internal TOutput Execute(McdaProblem<TInput> problem);
 
 So every method gets data that has passed the same validation and the same preprocessing, and every result comes back the same way, as a `Result<McdaSolved<TInput, TOutput>>` with the method's result in `Solution`.
 
+Methods treat every column as higher-is-better. Cost criteria are turned around by the
+[normalization step](../../usage/normalization.md), so add one to the pipeline before running a method.
+
 ## Stateless
 
 A method keeps no data between runs. It doesn't store the input or any intermediate values, so you can run the same instance many times, on the same executor or on different ones, and each run is independent.

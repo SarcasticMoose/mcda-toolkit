@@ -1,22 +1,53 @@
 ---
 sidebar_position: 1
+description: What to install to use MCDA Toolkit, and what comes with it.
 ---
 
 import NugetInstallTabs from '@site/src/components/NugetInstallTabs';
+import ExtensionPackages from '@site/src/components/ExtensionPackages';
 
 # Installation
 
-### What you'll need
+You need the [.NET SDK](https://dotnet.microsoft.com/download) 8.0 or later. The packages target
+`net8.0` only, so they work in .NET 8, 9, 10 and newer projects, but not on .NET Framework or
+.NET Standard.
 
-- [.NET SDK](https://dotnet.microsoft.com/en-us/download/visual-studio-sdks) version 8.0 or above
+## Packages
 
-:::info
+A working setup is the core package plus at least one method package:
 
-.NET Standard 2.1 is supported implicitly. Please check compatibility with your target version in the [documentation](https://learn.microsoft.com/en-us/dotnet/standard/net-standard?tabs=net-standard-2-1)
-:::
+<ExtensionPackages />
 
-## NuGet Package
+Each method package depends on `McdaToolkit`, so installing a method alone also brings in the core.
+Installing both explicitly keeps the reference visible in your project file.
 
-To add a NuGet package to your project, use the following command:
+## Install
+
+Start from a console project, or add the packages to an existing one:
+
+```bash
+dotnet new console -n FirstRanking
+cd FirstRanking
+```
+
+Then add the core package:
 
 <NugetInstallTabs packageName="McdaToolkit" />
+
+and the method you want to use. The [first ranking](./first-ranking.mdx) uses this one:
+
+<NugetInstallTabs packageName="McdaToolkit.Extensions.Algorithms.Topsis" />
+
+## What else gets installed
+
+`McdaToolkit` pulls in two libraries:
+
+- [LightResults](https://jscarle.github.io/LightResults/) 9.0.3. `Build()` and `Execute()` return a
+  `Result<T>` from this library instead of throwing, so you check `IsSuccess` before using the value.
+  The [first ranking](./first-ranking.mdx#when-the-input-is-wrong) shows how.
+- [Math.NET Numerics](https://numerics.mathdotnet.com/) 5.0.0, used for the matrix work inside
+  normalization and the methods. You don't have to use it yourself, but `WithMatrix` also accepts a
+  Math.NET `Matrix<T>` if your data is already in one.
+
+Math.NET Numerics can use [Intel MKL](https://numerics.mathdotnet.com/MKL) as a native backend for
+large matrices. It is optional and needs no changes to MCDA Toolkit code.

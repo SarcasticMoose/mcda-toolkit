@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
-import HomepageFeatures from '@site/src/components/HomepageFeatures';
+import CodeBlock from '@theme/CodeBlock';
 import Heading from '@theme/Heading';
 import { useNugetVersion } from '@site/src/hooks/useNugetVersion';
 import { useNugetDownloads } from '@site/src/hooks/useNugetDownloads';
@@ -23,37 +23,154 @@ const StarIcon = () => (
   </svg>
 );
 
+const heroCode = `var pipeline = new PipelineBuilder<double>()
+    .ApplyData(problem =>
+    {
+        problem.WithMatrix(matrix);
+        problem.AddCriterion(c =>
+        {
+            c.WithName("Price");
+            c.WithType(CriterionType.Cost);
+            c.WithWeight(0.3);
+        });
+        // ...more criteria
+    })
+    .ApplyNormalizationStep(n => n.WithMethod(NormalizationMethod.Vector))
+    .Build();
+
+var vikor = new VikorMethodBuilder<double>()
+    .WithParameters(p => p.WithV(0.5))
+    .Build();
+
+if (!pipeline.IsSuccess(out var executor)) return;
+var ranking = executor.Execute(vikor);`;
+
+// VIKOR (v = 0.5) on the 5×3 matrix from the Pipeline quick example. Lower Q is better.
+const ranking = [
+  { name: 'A5', q: 0.0 },
+  { name: 'A4', q: 0.389 },
+  { name: 'A1', q: 0.591 },
+  { name: 'A3', q: 0.883 },
+  { name: 'A2', q: 0.992 },
+];
+
+function InstallCommand() {
+  const command = 'dotnet add package McdaToolkit';
+  const [copied, setCopied] = useState(false);
+
+  const markCopied = () => {
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  // navigator.clipboard exists only in secure contexts (https, localhost),
+  // so fall back to a hidden textarea when the site is served over plain http.
+  const fallbackCopy = () => {
+    const textarea = document.createElement('textarea');
+    textarea.value = command;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    if (ok) markCopied();
+  };
+
+  const copy = () => {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(command).then(markCopied, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  };
+
+  return (
+    <button type="button" className={styles.install} onClick={copy} aria-label="Copy install command">
+      <span className={styles.installPrompt}>$</span>
+      <code>{command}</code>
+      <span className={styles.installCopy}>{copied ? 'Copied' : 'Copy'}</span>
+    </button>
+  );
+}
+
+function HeroWindow() {
+  return (
+    <div className={styles.window}>
+      <div className={styles.windowBar}>
+        <span className={styles.dot} />
+        <span className={styles.dot} />
+        <span className={styles.dot} />
+        <span className={styles.windowTab}>Program.cs</span>
+      </div>
+      <div className={styles.windowBody}>
+        <div className={styles.windowCode}>
+          <CodeBlock language="csharp">{heroCode}</CodeBlock>
+        </div>
+        <div className={styles.windowResult}>
+          <div className={styles.resultHeader}>
+            <span>Ranking · VIKOR</span>
+            <span className={styles.resultHint}>lower Q is better</span>
+          </div>
+          <ol className={styles.resultList}>
+            {ranking.map((alt, i) => (
+              <li key={alt.name} className={clsx(styles.resultRow, i === 0 && styles.resultBest)}>
+                <span className={styles.resultRank}>{i + 1}</span>
+                <span className={styles.resultName}>{alt.name}</span>
+                <span className={styles.resultTrack}>
+                  <span
+                    className={styles.resultBar}
+                    style={{ width: `${Math.max(4, (1 - alt.q) * 100)}%`, animationDelay: `${0.6 + i * 0.12}s` }}
+                  />
+                </span>
+                <span className={styles.resultValue}>{alt.q.toFixed(3)}</span>
+              </li>
+            ))}
+          </ol>
+          <div className={styles.resultFooter}>
+            Compromise solution: <strong>A5</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function HomepageHeader() {
   const version = useNugetVersion('McdaToolkit');
   const downloads = useNugetDownloads('McdaToolkit');
   const stars = useGitHubStars('SarcasticMoose/mcda-toolkit');
 
   return (
-    <header className={clsx('hero', styles.heroBanner)}>
-      <div className="container" style={{position: 'relative', zIndex: 1}}>
+    <header className={styles.hero}>
+      <div className={styles.grid} aria-hidden />
+      <div className={styles.glow} aria-hidden />
+
+      <div className={clsx('container', styles.heroInner)}>
+        <Link to="/docs/extensions/algorithms/topsis" className={styles.announce}>
+          <span className={styles.announceTag}>New</span>
+          <span className={styles.announceText}>TOPSIS is now available as an extension</span>
+          <span className={styles.announceArrow}>→</span>
+        </Link>
 
         <Heading as="h1" className={styles.title}>
-          MCDA Toolkit
+          Multi-criteria decisions,
+          <br />
+          <span className={styles.titleAccent}>as a pipeline.</span>
         </Heading>
 
-        <div className={styles.badges}>
-          <span className={clsx(styles.badge, styles.badgeVersion)}>v{version}</span>
-          {downloads && <span className={clsx(styles.badge, styles.badgeDownloads)}>⬇ {downloads} downloads</span>}
-          {stars && <span className={clsx(styles.badge, styles.badgeStars)}><StarIcon /> {stars}</span>}
-          <span className={clsx(styles.badge, styles.badgeMit)}>MIT</span>
-        </div>
-
         <p className={styles.subtitle}>
-          Build multi-criteria decision systems with clarity and performance
+          MCDA Toolkit is an open-source .NET library for ranking alternatives.
+          <span className={styles.subtitleMore}>
+            {' '}Describe the problem, add preprocessing steps and rank the alternatives with a decision method.
+          </span>
         </p>
 
-        <div className={styles.buttons}>
-          <Link
-            className="button button--primary button--lg"
-            to="/docs/intro">
-            Get Started
+        <div className={styles.actions}>
+          <Link className={clsx('button button--primary button--lg', styles.primaryBtn)} to="/docs/intro">
+            Introduction
           </Link>
-
           <Link
             className={clsx('button button--outline button--lg', styles.githubBtn)}
             href="https://github.com/SarcasticMoose/mcda-toolkit">
@@ -61,14 +178,16 @@ function HomepageHeader() {
           </Link>
         </div>
 
-        <p className={styles.note}>
-          Designed for researchers, engineers, and decision-makers
-        </p>
+        <InstallCommand />
 
-      </div>
+        <div className={styles.badges}>
+          <span className={clsx(styles.badge, styles.badgeVersion)}>v{version}</span>
+          {downloads && <span className={styles.badge}>⬇ {downloads} downloads</span>}
+          {stars && <span className={clsx(styles.badge, styles.badgeStars)}><StarIcon /> {stars}</span>}
+          <span className={styles.badge}>MPL-2.0</span>
+        </div>
 
-      <div className={styles.scrollIndicator}>
-        <span />
+        <HeroWindow />
       </div>
     </header>
   );
@@ -80,9 +199,8 @@ export default function Home(): ReactNode {
     <Layout
       title={siteConfig.title}
       description="Multi-criteria decision analysis toolkit for .NET">
-      <HomepageHeader />
       <main>
-        <HomepageFeatures />
+        <HomepageHeader />
       </main>
     </Layout>
   );
