@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Not published on its own: pack/fuzzy/McdaToolkit.Fuzzy.Pack.csproj ships this DLL in the McdaToolkit.Fuzzy package. -->
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Differs from the McdaToolkit.Fuzzy package id of the pack project, so NuGet restore can tell them apart. -->
+    <PackageId>McdaToolkit.Fuzzy.Internal</PackageId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\McdaToolkit.Core\McdaToolkit.Core.csproj" />
+    <ProjectReference Include="..\McdaToolkit.Validation\McdaToolkit.Validation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="McdaToolkit.Extensions.Algorithms.FuzzyTopsis" />
+    <InternalsVisibleTo Include="McdaToolkit.Fuzzy.UnitTests" />
+    <InternalsVisibleTo Include="McdaToolkit.Extensions.Algorithms.FuzzyTopsis.UnitTests" />
+  </ItemGroup>
+
+</Project>

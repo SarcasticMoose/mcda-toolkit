@@ -12,6 +12,7 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="McdaToolkit.Pipeline" />
+        <InternalsVisibleTo Include="McdaToolkit.Fuzzy" />
         <InternalsVisibleTo Include="McdaToolkit.Validation.UnitTests" />
     </ItemGroup>
 

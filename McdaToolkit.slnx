@@ -9,6 +9,7 @@
     <Project Path="src\McdaToolkit.Extensions.Algorithms.Vikor\McdaToolkit.Extensions.Algorithms.Vikor.csproj" />
     <Project Path="src/McdaToolkit.Extensions.Algorithms.Topsis/McdaToolkit.Extensions.Algorithms.Topsis.csproj" />
     <Project Path="src/McdaToolkit.Extensions.Algorithms.Promethee/McdaToolkit.Extensions.Algorithms.Promethee.csproj" />
+    <Project Path="src/McdaToolkit.Fuzzy/McdaToolkit.Fuzzy.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/McdaToolkit.Normalization.UnitTests/McdaToolkit.Normalization.UnitTests.csproj" />
@@ -21,6 +22,7 @@
     <Project Path="tests/McdaToolkit.Extensions.Algorithms.Topsis.IntegrationTests/McdaToolkit.Extensions.Algorithms.Topsis.IntegrationTests.csproj" />
     <Project Path="tests/McdaToolkit.Extensions.Algorithms.Promethee.UnitTests/McdaToolkit.Extensions.Algorithms.Promethee.UnitTests.csproj" />
     <Project Path="tests/McdaToolkit.Extensions.Algorithms.Promethee.IntegrationTests/McdaToolkit.Extensions.Algorithms.Promethee.IntegrationTests.csproj" />
+    <Project Path="tests/McdaToolkit.Fuzzy.UnitTests/McdaToolkit.Fuzzy.UnitTests.csproj" />
   </Folder>
   <Folder Name="/pack/">
     <Project Path="pack/McdaToolkit.Pack.csproj" />
