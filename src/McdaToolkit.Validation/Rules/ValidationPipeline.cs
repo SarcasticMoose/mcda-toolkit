@@ -23,7 +23,7 @@ internal sealed class ValidationPipeline<T>
         return this;
     }
 
-    public IResult Validate(T[,]? matrix, List<CriterionDefinition<T>>? criteria)
+    public IResult Validate(T[,]? matrix, List<CrispCriterionDefinition<T>>? criteria)
     {
         var raw = new RawMcdaInput<T>(matrix, criteria);
 

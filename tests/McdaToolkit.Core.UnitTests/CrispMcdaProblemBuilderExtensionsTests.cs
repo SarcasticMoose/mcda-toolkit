@@ -3,13 +3,13 @@ using McdaToolkit.Core.Builders;
 
 namespace McdaToolkit.Core.UnitTests;
 
-public class McdaProblemBuilderExtensionsTests
+public class CrispMcdaProblemBuilderExtensionsTests
 {
     [Fact]
     public void WithMatrix_FromRows_ShouldSetData()
     {
         // Arrange
-        var builder = new McdaProblemBuilder<double>();
+        var builder = new CrispMcdaProblemBuilder<double>();
 
         var rows = new[]
         {
@@ -35,7 +35,7 @@ public class McdaProblemBuilderExtensionsTests
     public void WithMatrix_FromMathNetMatrix_ShouldSetData()
     {
         // Arrange
-        var builder = new McdaProblemBuilder<double>();
+        var builder = new CrispMcdaProblemBuilder<double>();
 
         var matrix = Matrix<double>.Build.DenseOfArray(new[,]
         {

@@ -5,8 +5,8 @@ namespace McdaToolkit.Validation.UnitTests;
 
 public sealed class McdaInputValidationTests
 {
-    private static List<CriterionDefinition<double>> BuildCriteria(params double[] weights)
-        => weights.Select(w => new CriteriaBuilder<double>()
+    private static List<CrispCriterionDefinition<double>> BuildCriteria(params double[] weights)
+        => weights.Select(w => new CrispCriterionBuilder<double>()
             .WithType(CriterionType.Benefit)
             .WithWeight(w)
             .Build()).ToList();
@@ -77,10 +77,10 @@ public sealed class McdaInputValidationTests
     public void Validate_ReturnsFailure_WhenTypeIsUnsupported()
     {
         Half[,] matrix = { { (Half)1, (Half)2 }, { (Half)3, (Half)4 } };
-        var criteria = new List<CriterionDefinition<Half>>
+        var criteria = new List<CrispCriterionDefinition<Half>>
         {
-            new CriteriaBuilder<Half>().WithType(CriterionType.Benefit).WithWeight((Half)0.5).Build(),
-            new CriteriaBuilder<Half>().WithType(CriterionType.Benefit).WithWeight((Half)0.5).Build(),
+            new CrispCriterionBuilder<Half>().WithType(CriterionType.Benefit).WithWeight((Half)0.5).Build(),
+            new CrispCriterionBuilder<Half>().WithType(CriterionType.Benefit).WithWeight((Half)0.5).Build(),
         };
 
         var result = new McdaInputValidation().Validate(matrix, criteria);
@@ -92,10 +92,10 @@ public sealed class McdaInputValidationTests
     public void Validate_ReturnsSuccess_WhenTypeIsFloat()
     {
         float[,] matrix = { { 1f, 2f }, { 3f, 4f } };
-        var criteria = new List<CriterionDefinition<float>>
+        var criteria = new List<CrispCriterionDefinition<float>>
         {
-            new CriteriaBuilder<float>().WithType(CriterionType.Benefit).WithWeight(0.5f).Build(),
-            new CriteriaBuilder<float>().WithType(CriterionType.Benefit).WithWeight(0.5f).Build(),
+            new CrispCriterionBuilder<float>().WithType(CriterionType.Benefit).WithWeight(0.5f).Build(),
+            new CrispCriterionBuilder<float>().WithType(CriterionType.Benefit).WithWeight(0.5f).Build(),
         };
 
         var result = new McdaInputValidation().Validate(matrix, criteria);

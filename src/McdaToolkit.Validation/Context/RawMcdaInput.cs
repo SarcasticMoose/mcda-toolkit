@@ -5,5 +5,5 @@ namespace McdaToolkit.Validation.Context;
 
 internal readonly record struct RawMcdaInput<T>(
     T[,]? Matrix,
-    List<CriterionDefinition<T>>? Criteria
+    List<CrispCriterionDefinition<T>>? Criteria
 ) where T : struct, IFloatingPointIeee754<T>;

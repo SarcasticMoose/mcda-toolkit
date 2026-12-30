@@ -4,13 +4,13 @@ using MathNet.Numerics.LinearAlgebra;
 namespace McdaToolkit.Core.Builders;
 
 /// <summary>
-/// Provides extension methods for <see cref="McdaProblemBuilder{T}"/>.
+/// Provides extension methods for <see cref="CrispMcdaProblemBuilder{T}"/>.
 /// </summary>
-public static class McdaProblemBuilderExtensions
+public static class CrispMcdaProblemBuilderExtensions
 {
     /// <summary>Sets the decision matrix from a row-major sequence.</summary>
-    public static McdaProblemBuilder<T> WithMatrix<T>(
-        this McdaProblemBuilder<T> builder,
+    public static CrispMcdaProblemBuilder<T> WithMatrix<T>(
+        this CrispMcdaProblemBuilder<T> builder,
         IEnumerable<IEnumerable<T>> rows)
         where T : struct, IFloatingPointIeee754<T>
     {
@@ -19,8 +19,8 @@ public static class McdaProblemBuilderExtensions
     }
 
     /// <summary>Sets the decision matrix.</summary>
-    public static McdaProblemBuilder<T> WithMatrix<T>(
-        this McdaProblemBuilder<T> builder,
+    public static CrispMcdaProblemBuilder<T> WithMatrix<T>(
+        this CrispMcdaProblemBuilder<T> builder,
         Matrix<T> matrix)
         where T : struct, IFloatingPointIeee754<T>
     {

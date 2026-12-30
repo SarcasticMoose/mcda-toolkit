@@ -31,10 +31,10 @@ var vikor = new VikorMethodBuilder<double>().Build();
 var result = executor.Execute(vikor);
 ```
 
-`Execute` runs the preprocessing steps, then hands the prepared, validated `McdaProblem` to the method. This is why the method's own entry point is internal:
+`Execute` runs the preprocessing steps, then hands the prepared, validated `CrispMcdaProblem` to the method. This is why the method's own entry point is internal:
 
 ```csharp
-internal TOutput Execute(McdaProblem<TInput> problem);
+internal TOutput Execute(CrispMcdaProblem<TInput> problem);
 ```
 
 So every method gets data that has passed the same validation and the same preprocessing, and every result comes back the same way, as a `Result<McdaSolved<TInput, TOutput>>` with the method's result in `Solution`.

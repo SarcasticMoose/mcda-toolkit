@@ -12,15 +12,15 @@ public class PipelineBuilder<T> where T : struct, IFloatingPointIeee754<T>
     private readonly IMcdaInputValidation _validation = new McdaInputValidation();
 
     /// <summary>Sets the decision matrix and criteria, transitioning to the processing configuration phase.</summary>
-    public AppliedCrispPipelineBuilder<T> ApplyData(Action<McdaProblemBuilder<T>> configure)
+    public AppliedCrispPipelineBuilder<T> ApplyData(Action<CrispMcdaProblemBuilder<T>> configure)
     {
-        var builder = new McdaProblemBuilder<T>();
+        var builder = new CrispMcdaProblemBuilder<T>();
         configure(builder);
         var problem = builder.Build();
 
         var validation = _validation.Validate(problem.Data?.ToArray(), problem.Criteria?.ToList());
         return new AppliedCrispPipelineBuilder<T>(validation.IsSuccess()
             ? Result.Success(problem)
-            : Result.Failure<McdaProblem<T>>(validation.Errors));
+            : Result.Failure<CrispMcdaProblem<T>>(validation.Errors));
     }
 }

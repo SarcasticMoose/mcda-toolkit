@@ -2,8 +2,8 @@ using System.Numerics;
 
 namespace McdaToolkit.Core.Builders;
 
-/// <summary>Fluent builder for creating a <see cref="CriterionDefinition{T}"/>.</summary>
-public class CriteriaBuilder<T>
+/// <summary>Fluent builder for creating a <see cref="CrispCriterionDefinition{T}"/>.</summary>
+public class CrispCriterionBuilder<T>
     where T : struct, IFloatingPointIeee754<T>
 {
     private T _weight;
@@ -11,29 +11,29 @@ public class CriteriaBuilder<T>
     private string? _name;
 
     /// <summary>Sets the criterion weight.</summary>
-    public CriteriaBuilder<T> WithWeight(T weight)
+    public CrispCriterionBuilder<T> WithWeight(T weight)
     {
         _weight = weight;
         return this;
     }
 
     /// <summary>Sets the criterion type (benefit or cost).</summary>
-    public CriteriaBuilder<T> WithType(CriterionType type)
+    public CrispCriterionBuilder<T> WithType(CriterionType type)
     {
         _type = type;
         return this;
     }
 
     /// <summary>Sets the criterion name. Name is optional</summary>
-    public CriteriaBuilder<T> WithName(string name)
+    public CrispCriterionBuilder<T> WithName(string name)
     {
         _name = name;
         return this;
     }
 
-    /// <summary>Creates the <see cref="CriterionDefinition{T}"/> from the configured values.</summary>
-    internal CriterionDefinition<T> Build()
+    /// <summary>Creates the <see cref="CrispCriterionDefinition{T}"/> from the configured values.</summary>
+    internal CrispCriterionDefinition<T> Build()
     {
-        return CriterionDefinition<T>.Create(_name, _type, _weight);
+        return CrispCriterionDefinition<T>.Create(_name, _type, _weight);
     }
 }

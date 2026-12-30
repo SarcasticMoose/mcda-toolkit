@@ -24,7 +24,7 @@ The types above are the crisp face of a pipeline that is generic over the proble
 
 | Generic type | Crisp | Fuzzy |
 | --- | --- | --- |
-| `IMcdaProblem<T>` | `McdaProblem<T>` | `FuzzyMcdaProblem<T>` |
+| `IMcdaProblem<T>` | `CrispMcdaProblem<T>` | `FuzzyMcdaProblem<T>` |
 | `AppliedPipelineBuilder<TProblem, T>` | `AppliedCrispPipelineBuilder<T>` | `AppliedFuzzyPipelineBuilder<T>` |
 | `PipelineExecutor<TProblem, T>` | `CrispPipelineExecutor<T>` | `FuzzyPipelineExecutor<T>` |
 | `IPreProcessingStep<TProblem, T>` | `ICrispPreProcessingStep<T>` | |
@@ -38,7 +38,7 @@ accepts the kind of problem it was written for.
 ## Steps
 
 A preprocessing step implements `IPreProcessingStep<TProblem, T>`. For a crisp problem it is
-`ICrispPreProcessingStep<T>`, which fixes `TProblem` to `McdaProblem<T>`:
+`ICrispPreProcessingStep<T>`, which fixes `TProblem` to `CrispMcdaProblem<T>`:
 
 ```csharp
 public interface IPreProcessingStep<TProblem, T> : IPipelineStep<T>

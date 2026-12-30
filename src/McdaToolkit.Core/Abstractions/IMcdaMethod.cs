@@ -8,7 +8,7 @@ namespace McdaToolkit.Core.Abstractions;
 /// containing their scores or preference values.
 /// </summary>
 /// <typeparam name="TProblem">
-/// Type of decision problem the method works on, such as <see cref="McdaProblem{T}"/>.
+/// Type of decision problem the method works on, such as <see cref="CrispMcdaProblem{T}"/>.
 /// </typeparam>
 /// <typeparam name="TInput">
 /// Numeric type used for criterion values and calculations.

@@ -7,7 +7,7 @@ namespace McdaToolkit.Validation;
 
 internal sealed class McdaInputValidation : IMcdaInputValidation
 {
-    public IResult Validate<T>(T[,]? matrix, List<CriterionDefinition<T>>? criteria)
+    public IResult Validate<T>(T[,]? matrix, List<CrispCriterionDefinition<T>>? criteria)
         where T : struct, IFloatingPointIeee754<T>
         => new ValidationPipeline<T>()
             .AddStructuralRule(new SupportedNumericTypeRule<T>())

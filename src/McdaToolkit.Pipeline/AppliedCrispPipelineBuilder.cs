@@ -15,10 +15,10 @@ namespace McdaToolkit.Pipeline;
 /// <typeparam name="T">
 /// Floating-point numeric type used by the decision problem.
 /// </typeparam>
-public class AppliedCrispPipelineBuilder<T> : AppliedPipelineBuilder<McdaProblem<T>, T>
+public class AppliedCrispPipelineBuilder<T> : AppliedPipelineBuilder<CrispMcdaProblem<T>, T>
     where T : struct, IFloatingPointIeee754<T>
 {
-    internal AppliedCrispPipelineBuilder(Result<McdaProblem<T>> problem)
+    internal AppliedCrispPipelineBuilder(Result<CrispMcdaProblem<T>> problem)
         : base(problem)
     {
     }
