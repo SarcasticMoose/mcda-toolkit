@@ -89,7 +89,7 @@ Terms are matched ignoring case. A term the scale does not define is reported by
 
 ### Predefined scales
 
-Both scales come from C.-T. Chen, Fuzzy Sets and Systems 114 (2000).
+Both scales come from Chen [[1]](#references).
 
 | `SevenLevelRating` | TFN | `SevenLevelWeight` | TFN |
 | --- | --- | --- | --- |
@@ -187,3 +187,8 @@ reports `WeightNotSumToOneError`.
 Defuzzification drops the spread between `l` and `u`, so the two rankings can differ. The choice of
 `DefuzzificationMethod` affects the crisp ranking too. A crisp method also normalizes differently
 from a fuzzy one, so part of any difference comes from the methods themselves.
+
+## References
+
+1. Chen, C.-T. (2000). Extensions of the TOPSIS for group decision-making under fuzzy environment.
+   *Fuzzy Sets and Systems, 114*(1), 1–9. https://doi.org/10.1016/S0165-0114(97)00377-1

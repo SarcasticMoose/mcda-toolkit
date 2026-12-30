@@ -7,20 +7,20 @@ import ExtensionPackages from '@site/src/components/ExtensionPackages';
 
 # Overview
 
-Each decision method ships as its own NuGet package and implements one interface from `McdaToolkit.Core`:
+Each decision method ships as its own NuGet package. Methods come in two kinds, depending on the
+problem they rank:
 
-```csharp
-public interface ICrispMcdaMethod<TInput, TOutput>
-    where TInput : struct, IFloatingPointIeee754<TInput>
-    where TOutput : IMcdaResult<TInput>
-```
+| Kind | Problem | Interface | Pipeline starts with |
+| --- | --- | --- | --- |
+| Crisp | every rating and weight is one number | `ICrispMcdaMethod<TInput, TOutput>` | `ApplyCrispData` |
+| Fuzzy | ratings and weights are [triangular fuzzy numbers](../../usage/fuzzy.md) | `IFuzzyMcdaMethod<TInput, TOutput>` | `ApplyFuzzyData` |
 
-- `TInput` is the number type of the decision matrix: `double` or `float`.
-- `TOutput` is the method's own result type, for example `VikorMethodResult<TInput>` or `TopsisMethodResult<TInput>`.
+- `TInput` is the number type: `double` or `float`.
+- `TOutput` is the method's own result type; each method's page describes it.
 
-:::note
-The methods on this page work on IEEE 754 floating-point numbers (`IFloatingPointIeee754<T>`). Fuzzy methods take ratings and weights as triangular fuzzy numbers instead; they implement `IFuzzyMcdaMethod<TInput, TOutput>` and run in the same pipeline, as described in [Fuzzy numbers](../../usage/fuzzy.md).
-:::
+Both kinds run in the same pipeline. A method only accepts its own kind of problem: passing a crisp
+method to a fuzzy executor doesn't compile. To rank fuzzy data with a crisp method, defuzzify it
+first, as shown in [Comparing with a crisp method](../../usage/fuzzy.md#comparing-with-a-crisp-method).
 
 ## How a method runs
 
@@ -31,16 +31,17 @@ var vikor = new VikorMethodBuilder<double>().Build();
 var result = executor.Execute(vikor);
 ```
 
-`Execute` runs the preprocessing steps, then hands the prepared, validated `CrispMcdaProblem` to the method. This is why the method's own entry point is internal:
+`Execute` runs the preprocessing steps, then hands the prepared, validated problem to the method. This is why the method's own entry point is internal:
 
 ```csharp
-internal TOutput Execute(CrispMcdaProblem<TInput> problem);
+internal TOutput Execute(TProblem problem); // CrispMcdaProblem<TInput> or FuzzyMcdaProblem<TInput>
 ```
 
 So every method gets data that has passed the same validation and the same preprocessing, and every result comes back the same way, as a `Result<McdaSolved<TInput, TOutput>>` with the method's result in `Solution`.
 
-Methods treat every column as higher-is-better. Cost criteria are turned around by the
-[normalization step](../../usage/normalization.md), so add one to the pipeline before running a method.
+Crisp methods treat every column as higher-is-better. Cost criteria are turned around by the
+[normalization step](../../usage/normalization.md), so add one to the pipeline before running a crisp
+method. Fuzzy methods normalize the fuzzy matrix themselves and need no step.
 
 ## Stateless
 
@@ -50,6 +51,12 @@ A method keeps no data between runs. It doesn't store the input or any intermedi
 
 The methods below are released. Each page covers installation, parameters and how to read the result.
 
-<ExtensionPackages methodsOnly />
+### Crisp
+
+<ExtensionPackages methodsOnly bundle="McdaToolkit" />
+
+### Fuzzy
+
+<ExtensionPackages methodsOnly bundle="McdaToolkit.Fuzzy" />
 
 Custom methods are not supported: the method entry point is internal to the library.

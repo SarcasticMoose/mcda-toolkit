@@ -1,0 +1,8 @@
+{
+  "label": "Fuzzy",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "description": "Methods for fuzzy problems: ratings and weights are triangular fuzzy numbers or linguistic terms. Start the pipeline with ApplyFuzzyData."
+  }
+}

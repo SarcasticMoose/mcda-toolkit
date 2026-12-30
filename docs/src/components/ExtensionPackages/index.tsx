@@ -58,9 +58,17 @@ function BringsIn({ bundle }: { bundle: string | undefined }): ReactNode {
  * the method rows come from docs with a `package` front matter key (collected by
  * plugins/extensionPackages.ts at build time), so a new extension page shows up
  * here on the next build. Every row shows which bundles the package brings in.
+ * `bundle` keeps only the methods built on that bundle, e.g. McdaToolkit.Fuzzy for the fuzzy methods.
  */
-export default function ExtensionPackages({ methodsOnly = false }: { methodsOnly?: boolean }): ReactNode {
-  const { packages } = usePluginData('extension-packages') as { packages: ExtensionPackage[] };
+export default function ExtensionPackages({
+  methodsOnly = false,
+  bundle,
+}: {
+  methodsOnly?: boolean;
+  bundle?: string;
+}): ReactNode {
+  const { packages: all } = usePluginData('extension-packages') as { packages: ExtensionPackage[] };
+  const packages = bundle ? all.filter((p) => p.bundle === bundle) : all;
 
   return (
     <ul className={styles.list}>

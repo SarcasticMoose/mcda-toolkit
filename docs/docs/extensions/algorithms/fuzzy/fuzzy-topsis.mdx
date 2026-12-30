@@ -8,9 +8,8 @@ package_bundle: McdaToolkit.Fuzzy
 
 Fuzzy TOPSIS is TOPSIS for uncertain data: ratings and weights are triangular fuzzy numbers, often
 given as linguistic terms such as "Good" or "Very High". Alternatives are ranked by how close they
-are to the fuzzy ideal and how far they are from the fuzzy anti-ideal. The method follows C.-T. Chen,
-*Extensions of the TOPSIS for group decision-making under fuzzy environment*, Fuzzy Sets and Systems
-114 (2000).
+are to the fuzzy ideal and how far they are from the fuzzy anti-ideal. The method follows Chen
+[[1]](#references).
 
 ## Installation
 
@@ -23,7 +22,7 @@ the triangular fuzzy numbers and the linguistic scales, and that in turn brings 
 
 ## Usage
 
-Describe the problem with [`ApplyFuzzyData`](../../usage/fuzzy.md), then create the method with
+Describe the problem with [`ApplyFuzzyData`](../../../usage/fuzzy.md), then create the method with
 `FuzzyTopsisMethodBuilder` and run it:
 
 ```csharp
@@ -90,3 +89,8 @@ the score, not by the distances.
 ## Parameters
 
 Fuzzy TOPSIS has no parameters.
+
+## References
+
+1. Chen, C.-T. (2000). Extensions of the TOPSIS for group decision-making under fuzzy environment.
+   *Fuzzy Sets and Systems, 114*(1), 1–9. https://doi.org/10.1016/S0165-0114(97)00377-1

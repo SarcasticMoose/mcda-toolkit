@@ -148,7 +148,7 @@ function HomepageHeader() {
       <div className={styles.glow} aria-hidden />
 
       <div className={clsx('container', styles.heroInner)}>
-        <Link to="/docs/extensions/algorithms/topsis" className={styles.announce}>
+        <Link to="/docs/extensions/algorithms/crisp/topsis" className={styles.announce}>
           <span className={styles.announceTag}>New</span>
           <span className={styles.announceText}>TOPSIS is now available as an extension</span>
           <span className={styles.announceArrow}>→</span>
