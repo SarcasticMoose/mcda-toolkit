@@ -26,7 +26,7 @@ export default async function createConfig(): Promise<Config> {
     },
     title: 'Mcda Toolkit',
     tagline: 'McdaToolkit',
-    url: 'https://your-docusaurus-site.example.com',
+    url: 'https://sarcasticmoose.github.io',
     baseUrl: '/mcda-toolkit/',
     organizationName: 'SarcasticMoose',
     projectName: 'McdaToolkit',
