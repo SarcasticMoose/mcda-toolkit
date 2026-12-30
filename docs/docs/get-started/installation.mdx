@@ -37,17 +37,3 @@ Then add the core package:
 and the method you want to use. The [first ranking](./first-ranking.mdx) uses this one:
 
 <NugetInstallTabs packageName="McdaToolkit.Extensions.Algorithms.Topsis" />
-
-## What else gets installed
-
-`McdaToolkit` pulls in two libraries:
-
-- [LightResults](https://jscarle.github.io/LightResults/) 9.0.3. `Build()` and `Execute()` return a
-  `Result<T>` from this library instead of throwing, so you check `IsSuccess` before using the value.
-  The [first ranking](./first-ranking.mdx#when-the-input-is-wrong) shows how.
-- [Math.NET Numerics](https://numerics.mathdotnet.com/) 5.0.0, used for the matrix work inside
-  normalization and the methods. You don't have to use it yourself, but `WithMatrix` also accepts a
-  Math.NET `Matrix<T>` if your data is already in one.
-
-Math.NET Numerics can use [Intel MKL](https://numerics.mathdotnet.com/MKL) as a native backend for
-large matrices. It is optional and needs no changes to MCDA Toolkit code.
