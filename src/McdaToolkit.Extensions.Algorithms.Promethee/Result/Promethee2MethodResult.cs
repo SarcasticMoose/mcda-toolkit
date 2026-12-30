@@ -19,7 +19,7 @@ public sealed record Promethee2MethodResult<T> : IMcdaResult<T>
     public required IReadOnlyCollection<Promethee2MethodAlternativeResult<T>> Alternatives { get; init; }
 
     /// <summary>
-    /// Gets the 0-based index of the alternative with the highest net flow.
+    /// Gets the 1-based index of the alternative with the highest net flow.
     /// When several alternatives share the highest net flow (up to rounding errors), the first one is returned.
     /// </summary>
     public required int BestAlternativeIndex { get; init; }

@@ -45,7 +45,7 @@ public class Promethee2Tests
     {
         var result = Run(new Promethee2MethodBuilder<double>());
 
-        Assert.Equal(0, result.BestAlternativeIndex);
+        Assert.Equal(1, result.BestAlternativeIndex);
         Assert.Collection(
             result.Alternatives,
             a => { Assert.Equal(0.6711, a.PositiveFlow, 1e-12); Assert.Equal(0.2227, a.NegativeFlow, 1e-12); Assert.Equal(0.4484, a.NetFlow, 1e-12); },
@@ -72,7 +72,7 @@ public class Promethee2Tests
 
         var result = Run(builder);
 
-        Assert.Equal(0, result.BestAlternativeIndex);
+        Assert.Equal(1, result.BestAlternativeIndex);
         Assert.Collection(
             result.Alternatives,
             a => { Assert.Equal(0.5664768954, a.PositiveFlow, 1e-9); Assert.Equal(0.1383379222, a.NegativeFlow, 1e-9); Assert.Equal(0.4281389732, a.NetFlow, 1e-9); },

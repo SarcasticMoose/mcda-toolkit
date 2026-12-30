@@ -107,7 +107,7 @@ public class Promethee2NumericalStabilityTests
             Assert.Equal(0.0, a.NegativeFlow);
             Assert.Equal(0.0, a.NetFlow);
         });
-        Assert.Equal(0, result.BestAlternativeIndex);
+        Assert.Equal(1, result.BestAlternativeIndex);
     }
 
     [Fact]
@@ -180,7 +180,7 @@ public class Promethee2NumericalStabilityTests
         // In exact arithmetic both alternatives have the same net flow (0.1·1 + 0.2·1 vs 0.3·1).
         var result = Execute(new[,] { { 1.0, 1.0, 0.0 }, { 0.0, 0.0, 1.0 } }, [0.1, 0.2, 0.3]);
 
-        Assert.Equal(0, result.BestAlternativeIndex);
+        Assert.Equal(1, result.BestAlternativeIndex);
     }
 
     [Fact]

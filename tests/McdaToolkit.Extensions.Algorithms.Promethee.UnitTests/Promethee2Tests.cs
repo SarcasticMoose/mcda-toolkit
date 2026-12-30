@@ -68,7 +68,7 @@ public class Promethee2Tests
             (0.32073375, 0.4398990375, -0.1191652875),
             (0.461018375, 0.341957125, 0.11906125),
             (0.564112625, 0.32274625, 0.241366375));
-        Assert.Equal(4, result.BestAlternativeIndex);
+        Assert.Equal(5, result.BestAlternativeIndex);
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class Promethee2Tests
             (0.3051489167, 0.3774268802, -0.0722779636),
             (0.4394009549, 0.3482384167, 0.0911625382),
             (0.5567860677, 0.3005736060, 0.2562124617));
-        Assert.Equal(4, result.BestAlternativeIndex);
+        Assert.Equal(5, result.BestAlternativeIndex);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public class Promethee2Tests
     {
         var result = Execute(new[,] { { 1.0, 0.0 }, { 0.0, 1.0 } }, [0.5, 0.5]);
 
-        Assert.Equal(0, result.BestAlternativeIndex);
+        Assert.Equal(1, result.BestAlternativeIndex);
         Assert.All(result.Alternatives, a => Assert.Equal(0.0, a.NetFlow));
     }
 
@@ -157,6 +157,6 @@ public class Promethee2Tests
             a => { Assert.Equal(0.5f, a.PositiveFlow, 1e-6f); Assert.Equal(0.3f, a.NegativeFlow, 1e-6f); Assert.Equal(0.2f, a.NetFlow, 1e-6f); },
             a => { Assert.Equal(0.3f, a.PositiveFlow, 1e-6f); Assert.Equal(0.4f, a.NegativeFlow, 1e-6f); Assert.Equal(-0.1f, a.NetFlow, 1e-6f); },
             a => { Assert.Equal(0.25f, a.PositiveFlow, 1e-6f); Assert.Equal(0.35f, a.NegativeFlow, 1e-6f); Assert.Equal(-0.1f, a.NetFlow, 1e-6f); });
-        Assert.Equal(0, result.BestAlternativeIndex);
+        Assert.Equal(1, result.BestAlternativeIndex);
     }
 }

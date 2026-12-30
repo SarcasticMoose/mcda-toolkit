@@ -1,0 +1,52 @@
+---
+title: "Overview"
+sidebar_position: 1
+---
+
+import ExtensionPackages from '@site/src/components/ExtensionPackages';
+
+# Overview
+
+Each decision method ships as its own NuGet package and implements one interface from `McdaToolkit.Core`:
+
+```csharp
+public interface IMcdaMethod<TInput, TOutput>
+    where TInput : struct, IFloatingPointIeee754<TInput>
+    where TOutput : IMcdaResult<TInput>
+```
+
+- `TInput` is the number type of the decision matrix: `double` or `float`.
+- `TOutput` is the method's own result type, for example `VikorMethodResult<TInput>` or `TopsisMethodResult<TInput>`.
+
+:::note
+All methods work on IEEE 754 floating-point numbers (`IFloatingPointIeee754<T>`). Fuzzy numbers are planned for a future release.
+:::
+
+## How a method runs
+
+You never call a method directly. You build it with its builder and pass it to the pipeline executor:
+
+```csharp
+var vikor = new VikorMethodBuilder<double>().Build();
+var result = executor.Execute(vikor);
+```
+
+`Execute` runs the preprocessing steps, then hands the prepared, validated `McdaProblem` to the method. This is why the method's own entry point is internal:
+
+```csharp
+internal TOutput Execute(McdaProblem<TInput> problem);
+```
+
+So every method gets data that has passed the same validation and the same preprocessing, and every result comes back the same way, as a `Result<McdaSolved<TInput, TOutput>>` with the method's result in `Solution`.
+
+## Stateless
+
+A method keeps no data between runs. It doesn't store the input or any intermediate values, so you can run the same instance many times, on the same executor or on different ones, and each run is independent.
+
+## Available methods
+
+The methods below are released. Each page covers installation, parameters and how to read the result.
+
+<ExtensionPackages methodsOnly />
+
+Custom methods are not supported: the method entry point is internal to the library.

@@ -130,11 +130,11 @@ internal sealed class Promethee2Method<T>(Promethee2MethodParameters<T> methodPa
     }
 
     /// <summary>
-    /// 0-based index of the first alternative whose net flow is equal to the maximum up to the tolerance.
+    /// 1-based index of the first alternative whose net flow is equal to the maximum up to the tolerance.
     /// </summary>
     private static int GetBestAlternativeIndex(Promethee2MethodAlternativeResult<T>[] alternatives)
     {
         var max = alternatives.Max(x => x.NetFlow);
-        return Array.FindIndex(alternatives, x => !FloatingPoint<T>.IsLess(x.NetFlow, max));
+        return Array.FindIndex(alternatives, x => !FloatingPoint<T>.IsLess(x.NetFlow, max)) + 1;
     }
 }
