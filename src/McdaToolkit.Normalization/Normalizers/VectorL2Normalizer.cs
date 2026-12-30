@@ -8,16 +8,35 @@ internal class VectorL2Normalizer<T> : IVectorNormalizer<T>
 {
     public NormalizationMethod Implements => NormalizationMethod.Vector;
 
+    /// <summary>
+    /// Divides every element by the Euclidean (L2) norm of the vector.
+    /// </summary>
+    /// <remarks>
+    /// The norm is computed with a scaled sum of squares (as in BLAS <c>nrm2</c>): elements are first divided
+    /// by the largest absolute value, so squaring can neither overflow nor underflow. The result is
+    /// <c>(xᵢ / max|x|) / √(Σ (xⱼ / max|x|)²)</c>, which never forms the (possibly unrepresentable) norm itself.
+    /// </remarks>
     public MathNet.Numerics.LinearAlgebra.Vector<T> Normalize(MathNet.Numerics.LinearAlgebra.Vector<T> data)
     {
-        var norm = T.Zero;
+        var scale = T.Zero;
         for (int i = 0; i < data.Count; i++)
         {
-            norm += data[i] * data[i];
+            scale = T.Max(scale, T.Abs(data[i]));
         }
-        norm = T.Sqrt(norm);
-        return T.IsZero(norm)
-            ? data.Map(_ => T.Zero)
-            : data.Map(x => x / norm);
+
+        if (T.IsZero(scale))
+        {
+            return data.Map(_ => T.Zero);
+        }
+
+        var sumOfSquares = T.Zero;
+        for (int i = 0; i < data.Count; i++)
+        {
+            var ratio = data[i] / scale;
+            sumOfSquares += ratio * ratio;
+        }
+
+        var scaledNorm = T.Sqrt(sumOfSquares);
+        return data.Map(x => x / scale / scaledNorm);
     }
 }
