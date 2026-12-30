@@ -29,6 +29,7 @@
   </Folder>
   <Folder Name="/pack/">
     <Project Path="pack/McdaToolkit.Pack.csproj" />
+    <Project Path="pack/fuzzy/McdaToolkit.Fuzzy.Pack.csproj" />
   </Folder>
   <Folder Name="/sample/">
     <Project Path="sample/McdaToolkit.Normalization.Sample.csproj" />

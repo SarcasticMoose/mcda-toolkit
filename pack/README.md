@@ -16,7 +16,7 @@ Decision methods are provided as separate NuGet packages:
 McdaToolkit.Extensions.*
 ```
 
-Install only the extensions you need for your use case.
+Install only the extensions you need for your use case. Fuzzy methods also bring in `McdaToolkit.Fuzzy`, the fuzzy counterpart of this package.
 
 Example:
 ```bash

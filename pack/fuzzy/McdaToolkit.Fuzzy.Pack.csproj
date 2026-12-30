@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>McdaToolkit.Fuzzy</PackageId>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeReferencedProjects>false</IncludeReferencedProjects>
+    <Description>Fuzzy foundation of the MCDA Toolkit: triangular fuzzy numbers, linguistic scales, validation and the fuzzy pipeline. Installed together with the fuzzy method packages; it does not need to be installed on its own.</Description>
+  </PropertyGroup>
+
+  <!-- Same layout as McdaToolkit: the McdaToolkit.Fuzzy DLL goes into this package (lib/net8.0) and is not published
+       on its own. Core and Validation come from the McdaToolkit package, declared here as a dependency. -->
+  <PropertyGroup>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeProjectReferencesInPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\McdaToolkit.Fuzzy\McdaToolkit.Fuzzy.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\McdaToolkit.Pack.csproj" />
+  </ItemGroup>
+
+  <Target Name="IncludeProjectReferencesInPackage" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <_McdaFuzzyDll Include="@(ReferenceCopyLocalPaths)"
+                     Condition="'%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ProjectReference' And '%(Filename)%(Extension)' == 'McdaToolkit.Fuzzy.dll'" />
+      <TfmSpecificPackageFile Include="@(_McdaFuzzyDll)" PackagePath="lib/$(TargetFramework)" />
+      <TfmSpecificPackageFile Include="@(_McdaFuzzyDll->'%(RootDir)%(Directory)%(Filename).xml')"
+                              Condition="Exists('%(RootDir)%(Directory)%(Filename).xml')"
+                              PackagePath="lib/$(TargetFramework)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
