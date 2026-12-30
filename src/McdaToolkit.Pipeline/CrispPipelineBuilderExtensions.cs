@@ -9,7 +9,7 @@ namespace McdaToolkit.Pipeline;
 /// <summary>Extension methods that start a crisp problem in the MCDA pipeline.</summary>
 public static class CrispPipelineBuilderExtensions
 {
-    private static readonly ICrispInputValidation Validation = new CrispInputValidation();
+    private static readonly CrispInputValidation Validation = new();
 
     /// <summary>
     /// Sets the crisp decision matrix and criteria, transitioning to the processing configuration phase.

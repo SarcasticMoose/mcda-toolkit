@@ -23,7 +23,7 @@ internal sealed class ValidationPipeline<T>
         return this;
     }
 
-    public IResult Validate(T[,]? matrix, List<CrispCriterionDefinition<T>>? criteria)
+    public Result Validate(T[,]? matrix, List<CrispCriterionDefinition<T>>? criteria)
     {
         var raw = new RawCrispInput<T>(matrix, criteria);
 

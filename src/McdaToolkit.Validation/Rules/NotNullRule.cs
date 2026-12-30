@@ -8,7 +8,7 @@ namespace McdaToolkit.Validation.Rules;
 internal sealed class NotNullRule<T> : IValidationRule<RawCrispInput<T>>
     where T : struct, IFloatingPointIeee754<T>
 {
-    public IResult IsValid(RawCrispInput<T> context)
+    public Result IsValid(RawCrispInput<T> context)
     {
         ICollection<IError> errors = [];
         if (context.Matrix   is null) errors.Add(new NullMatrixDataError());

@@ -10,7 +10,7 @@ internal sealed class SupportedNumericTypeRule<T> : IValidationRule<RawCrispInpu
 {
     private static readonly HashSet<Type> SupportedTypes = [typeof(double), typeof(float)];
 
-    public IResult IsValid(RawCrispInput<T> context) =>
+    public Result IsValid(RawCrispInput<T> context) =>
         SupportedTypes.Contains(typeof(T))
             ? Result.Success()
             : Result.Failure(new UnsupportedNumericTypeError(typeof(T).Name));

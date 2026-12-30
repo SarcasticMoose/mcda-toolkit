@@ -13,7 +13,7 @@ namespace McdaToolkit.Fuzzy.Validation;
 internal static class FuzzyInputValidation<T>
     where T : struct, IFloatingPointIeee754<T>
 {
-    public static IResult Validate(TriangularFuzzyNumber<T>[,] matrix, IReadOnlyList<FuzzyCriterionDefinition<T>> criteria)
+    public static Result Validate(TriangularFuzzyNumber<T>[,] matrix, IReadOnlyList<FuzzyCriterionDefinition<T>> criteria)
     {
         var structuralErrors = StructuralErrors(matrix, criteria).ToArray();
         if (structuralErrors.Length > 0)
