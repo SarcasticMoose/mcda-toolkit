@@ -19,7 +19,7 @@ public interface IMcdaMethod<TInput, TOutput>
 - `TOutput` is the method's own result type, for example `VikorMethodResult<TInput>` or `TopsisMethodResult<TInput>`.
 
 :::note
-All methods work on IEEE 754 floating-point numbers (`IFloatingPointIeee754<T>`). Fuzzy numbers are planned for a future release.
+The methods on this page work on IEEE 754 floating-point numbers (`IFloatingPointIeee754<T>`). Fuzzy methods take ratings and weights as triangular fuzzy numbers instead; they implement `IFuzzyMcdaMethod<TInput, TOutput>` and run in the fuzzy pipeline described in [Fuzzy numbers](../../usage/fuzzy.md).
 :::
 
 ## How a method runs

@@ -1,0 +1,92 @@
+---
+package: McdaToolkit.Extensions.Algorithms.FuzzyTopsis
+package_description: The Fuzzy TOPSIS method, for ratings and weights given as triangular fuzzy numbers.
+package_bundle: McdaToolkit.Fuzzy
+---
+
+# Fuzzy TOPSIS
+
+Fuzzy TOPSIS is TOPSIS for uncertain data: ratings and weights are triangular fuzzy numbers, often
+given as linguistic terms such as "Good" or "Very High". Alternatives are ranked by how close they
+are to the fuzzy ideal and how far they are from the fuzzy anti-ideal. The method follows C.-T. Chen,
+*Extensions of the TOPSIS for group decision-making under fuzzy environment*, Fuzzy Sets and Systems
+114 (2000).
+
+## Installation
+
+```bash
+dotnet add package McdaToolkit.Extensions.Algorithms.FuzzyTopsis
+```
+
+This is the only package you add. It brings in `McdaToolkit.Fuzzy`, which holds the fuzzy pipeline,
+the triangular fuzzy numbers and the linguistic scales, and that in turn brings in `McdaToolkit`.
+
+## Usage
+
+Describe the problem with the [fuzzy pipeline](../../usage/fuzzy.md), then create the method with
+`FuzzyTopsisMethodBuilder` and run it:
+
+```csharp
+var ratings = LinguisticScales<double>.SevenLevelRating;
+var weights = LinguisticScales<double>.SevenLevelWeight;
+
+var built = new FuzzyPipelineBuilder<double>()
+    .ApplyData(problem => problem
+        .WithMatrix(new[,]
+        {
+            { "Good",        "Very Good", "Fair",      "Medium Good" },
+            { "Very Good",   "Good",      "Good",      "Good" },
+            { "Medium Good", "Fair",      "Very Good", "Fair" },
+        }, ratings)
+        .AddCriterion(c => c.WithName("Experience").WithType(CriterionType.Benefit).WithWeight("High", weights))
+        .AddCriterion(c => c.WithName("Communication").WithType(CriterionType.Benefit).WithWeight("Very High", weights))
+        .AddCriterion(c => c.WithName("Personality").WithType(CriterionType.Benefit).WithWeight("Medium", weights))
+        .AddCriterion(c => c.WithName("Salary").WithType(CriterionType.Cost).WithWeight("Medium High", weights)))
+    .Build();
+
+if (!built.IsSuccess(out var executor)) return;
+
+var fuzzyTopsis = new FuzzyTopsisMethodBuilder<double>().Build();
+var ranking = executor.Execute(fuzzyTopsis);
+```
+
+The method normalizes the fuzzy matrix itself, so the fuzzy pipeline has no normalization step.
+
+## How it works
+
+1. **Normalization.** Each rating is scaled into [0, 1] and every criterion becomes higher-is-better:
+   - benefit: `r̃ᵢⱼ = (l / u⁺, m / u⁺, u / u⁺)`, where u⁺ is the largest upper value in the column,
+   - cost: `r̃ᵢⱼ = (l⁻ / u, l⁻ / m, l⁻ / l)`, where l⁻ is the smallest lower value in the column.
+2. **Weighting.** Each normalized rating is multiplied by the fuzzy weight of its criterion:
+   `ṽᵢⱼ = r̃ᵢⱼ ⊗ w̃ⱼ = (l·l_w, m·m_w, u·u_w)`.
+3. **Ideals.** The fuzzy positive ideal is `(1, 1, 1)` on every criterion, the fuzzy negative ideal `(0, 0, 0)`.
+4. **Distances.** The distance between two fuzzy numbers is the vertex distance
+   `d(ã, b̃) = √(⅓ [(l₁ − l₂)² + (m₁ − m₂)² + (u₁ − u₂)²])`. D⁺ sums the distances of an alternative's
+   weighted ratings to the positive ideal, D⁻ to the negative ideal.
+5. **Score.** The closeness coefficient `CCᵢ = D⁻ᵢ / (D⁺ᵢ + D⁻ᵢ)` lies in [0, 1].
+
+Alternatives are ranked by descending CC, so higher is better.
+
+### Result
+
+`Execute` returns a `FuzzyTopsisMethodResult<TValue>` with:
+
+- `Alternatives`: `DistanceToIdeal` (D⁺), `DistanceToAntiIdeal` (D⁻) and `Score` (CC) for each alternative, in input order
+- `BestAlternativeIndex`: 1-based index of the alternative with the highest score; if several are tied, the first of them
+
+For the three candidates above:
+
+|  | D⁺ | D⁻ | Score |
+| --- | :---: | :---: | :---: |
+| Candidate 1 | 1.848 | 2.427 | 0.568 |
+| Candidate 2 | 1.775 | 2.485 | **0.583** |
+| Candidate 3 | 2.081 | 2.293 | 0.524 |
+
+`BestAlternativeIndex` is `2`.
+
+D⁺ and D⁻ are sums over criteria, so they grow with the number of criteria. Compare alternatives by
+the score, not by the distances.
+
+## Parameters
+
+Fuzzy TOPSIS has no parameters.

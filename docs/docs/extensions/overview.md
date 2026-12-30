@@ -12,6 +12,8 @@ The library is split into NuGet packages. `McdaToolkit` holds the pipeline, inpu
 
 A method package depends on `McdaToolkit`, so installing the method alone brings in the core as well. Method packages add no other dependencies.
 
+A fuzzy method depends on `McdaToolkit.Fuzzy` instead, which holds the [fuzzy numbers and the fuzzy pipeline](../usage/fuzzy.md) and depends on `McdaToolkit` in turn. Like `McdaToolkit`, it is not something you install on its own: it comes with the method.
+
 How a method is built and run is on [Algorithms](./algorithms/overview.mdx); each method's page covers its parameters and result.
 
 ## Planned packages
