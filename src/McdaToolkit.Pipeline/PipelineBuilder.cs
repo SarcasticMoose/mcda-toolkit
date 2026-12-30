@@ -9,7 +9,7 @@ namespace McdaToolkit.Pipeline;
 /// <summary>Entry point for building an MCDA processing pipeline. Call <see cref="ApplyData"/> to proceed to the data configuration phase.</summary>
 public class PipelineBuilder<T> where T : struct, IFloatingPointIeee754<T>
 {
-    private readonly IMcdaInputValidation _validation = new McdaInputValidation();
+    private readonly ICrispInputValidation _validation = new CrispInputValidation();
 
     /// <summary>Sets the decision matrix and criteria, transitioning to the processing configuration phase.</summary>
     public AppliedCrispPipelineBuilder<T> ApplyData(Action<CrispMcdaProblemBuilder<T>> configure)
