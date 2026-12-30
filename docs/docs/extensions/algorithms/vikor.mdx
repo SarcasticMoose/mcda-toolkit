@@ -1,12 +1,8 @@
 # VIKOR (VlseKriterijumska Optimizacija I Kompromisno Resenje)
 
-VIKOR is a multi-criteria decision-making method based on **compromise ranking**. It is designed to identify a solution that is closest to the ideal while maintaining a balance between conflicting criteria.
+VIKOR ranks alternatives by how close they are to the ideal solution, and picks a compromise when no alternative is best on every criterion. Besides the ranking, it tells you whether the top alternative is a clear winner or only one of several acceptable choices.
 
-The method evaluates a set of alternatives by measuring their distance from the **ideal (best)** and **anti-ideal (worst)** solutions across all criteria.
-
-## Instalation
-
-To use the VIKOR method, you need to install the `McdaToolkit.Extensions.Algorithms.Vikor` package:
+## Installation
 
 ```bash
 dotnet add package McdaToolkit.Extensions.Algorithms.Vikor
@@ -14,7 +10,7 @@ dotnet add package McdaToolkit.Extensions.Algorithms.Vikor
 
 ## Usage
 
-To use the VIKOR method, create an instance of `VikorMethod` via the `VikorMethodBuilder`.
+Create the method with `VikorMethodBuilder`:
 
 ```csharp
 var vikor = new VikorMethodBuilder<double>()
@@ -22,119 +18,65 @@ var vikor = new VikorMethodBuilder<double>()
     .Build();
 ```
 
-Evaluate an alternative using the `Execute` method of the executor:
+Then run it with an executor:
 
 ```csharp
-/// with previously created executor
-var ranking = executor.Execute(vikor)
+var ranking = executor.Execute(vikor);
 ```
 
+If you skip `WithParameters`, V defaults to `0.5`.
 
-## Core idea
+## How it works
 
-VIKOR focuses on selecting a **compromise solution** rather than strictly optimal performance in every criterion.
+For each criterion j, let f*ⱼ be the best value and f⁻ⱼ the worst value among the alternatives, and wⱼ its weight. For alternative i:
 
-It assumes that:
-- each criterion has an ideal value (best achievable),
-- each criterion has a worst acceptable value,
-- real-world decisions require balancing trade-offs between criteria.
+- S (group utility) is the weighted sum of distances from the best values: `Sᵢ = Σⱼ wⱼ · (f*ⱼ − fᵢⱼ) / (f*ⱼ − f⁻ⱼ)`
+- R (individual regret) is the largest of those weighted distances: `Rᵢ = maxⱼ wⱼ · (f*ⱼ − fᵢⱼ) / (f*ⱼ − f⁻ⱼ)`
+- Q combines both after scaling S and R to [0, 1]: `Qᵢ = V · S'ᵢ + (1 − V) · R'ᵢ`
 
-### Evaluation process
+Alternatives are ranked by ascending Q, so lower is better. The decision rules below then decide whether the first alternative is a single compromise solution or part of a larger set.
 
-The algorithm operates in three main steps:
+### Result
 
-#### 1. Normalization and utility measurement
-Each alternative is evaluated against all criteria and transformed into comparable utility measures.
+`Execute` returns a `VikorMethodResult<TValue>` with:
 
-#### 2. Computation of VIKOR metrics
-
-For each alternative, three core measures are calculated:
-
-- **S (Group utility measure)** – represents the overall distance from the ideal solution  
-- **R (Individual regret measure)** – represents the worst-case deviation among criteria  
-- **Q (VIKOR index)** – composite ranking score combining S and R  
-
-#### 3. Ranking of alternatives
-
-Alternatives are ranked based on ascending values of **Q**, where lower values represent better compromise solutions.
-
-Additional decision rules may be applied to determine whether a single compromise solution or a set of acceptable solutions should be selected.
-
-### Result representation
-
-VIKOR produces a dedicated result type:
-
-`VikorMethodResult<TValue>`
-
-which contains:
-- `Alternatives` – values computed for each alternative, in input order:
-  - S (utility measure),
-  - R (regret measure),
-  - Q (compromise score),
-- `DQ` – the acceptable advantage threshold, `1 / (m − 1)` for `m` alternatives,
-- `BestAlternativeIndex` – 1-based index of the unique compromise solution, or `null` when there is none,
-- `CompromiseSetIndices` – 1-based indices of the compromise set, in ranking order (ascending Q).
+- `Alternatives`: S, R and Q for each alternative, in input order
+- `DQ`: the acceptable advantage threshold, `1 / (m − 1)` for `m` alternatives
+- `BestAlternativeIndex`: 1-based index of the single compromise solution, or `null` if there is none
+- `CompromiseSetIndices`: 1-based indices of the compromise set, ordered by ascending Q
 
 ### Decision rules
 
 Let a⁽¹⁾, a⁽²⁾, … be the alternatives sorted by ascending Q.
 
-- **C1 – acceptable advantage:** `Q(a⁽²⁾) − Q(a⁽¹⁾) ≥ DQ`
-- **C2 – acceptable stability:** a⁽¹⁾ is also the best alternative by S or by R.
+- C1, acceptable advantage: `Q(a⁽²⁾) − Q(a⁽¹⁾) ≥ DQ`
+- C2, acceptable stability: a⁽¹⁾ is also the best alternative by S or by R.
 
-| C1 | C2 | `BestAlternativeIndex` | `CompromiseSetIndices` |
-|----|----|------------------------|------------------------|
-| ✔ | ✔ | a⁽¹⁾ | { a⁽¹⁾ } |
-| ✔ | ✘ | `null` | { a⁽¹⁾, a⁽²⁾ } |
-| ✘ | any | `null` | { a⁽¹⁾, …, a⁽ᴹ⁾ } with `Q(a⁽ᴹ⁾) − Q(a⁽¹⁾) < DQ` |
+If both conditions hold, a⁽¹⁾ is the single compromise solution. `BestAlternativeIndex` points to it and `CompromiseSetIndices` contains only a⁽¹⁾.
+
+If only C1 holds, the compromise set is a⁽¹⁾ and a⁽²⁾, and `BestAlternativeIndex` is `null`.
+
+If C1 does not hold, the compromise set is a⁽¹⁾, …, a⁽ᴹ⁾, where a⁽ᴹ⁾ is the last alternative with `Q(a⁽ᴹ⁾) − Q(a⁽¹⁾) < DQ`. `BestAlternativeIndex` is `null`.
 
 :::caution
 VIKOR requires at least 2 alternatives. Executing it with fewer throws an `ArgumentException`.
 :::
 
-## VIKOR parameters
+## Parameter V
 
-The VIKOR method is controlled by a single key parameter:
+V is the weight of group utility (S) in Q; the weight of individual regret (R) is `1 − V`.
 
-### V (strategy weight)
+A high V favours alternatives that do well on average across all criteria. A low V favours alternatives whose worst criterion is least bad, which suits risk-averse decisions. `V = 0.5` weighs both equally and is the default.
 
-`V ∈ [0.0, 1.0]` represents the weight of the **majority strategy (group utility)** in the final compromise solution.
-
-It determines the balance between two opposing decision strategies:
-
-- **Group utility (S)** – representing overall satisfaction across all criteria
-- **Individual regret (R)** – representing the worst-case dissatisfaction among criteria
-
-
-### Interpretation
-
-- `V → 1.0`
-  - The method prioritizes **group utility (S)**
-  - The solution favors overall performance across all criteria
-  - Suitable when consensus and collective performance are more important
-
-- `V → 0.0`
-  - The method prioritizes **individual regret (R)**
-  - The solution minimizes the worst-case criterion deviation
-  - Suitable when risk aversion is important
-
-- `V = 0.5`
-  - Balanced trade-off between group utility and individual regret
-  - Default compromise configuration
-
-
-:::caution 
-The parameter must satisfy:
-- `0.0 ≤ V ≤ 1.0`
-Values outside this range are invalid and will result in an exception during parameter creation.
+:::caution
+V must be between `0.0` and `1.0` inclusive. Any other value throws an `ArgumentOutOfRangeException` when the method is built.
 :::
 
 ## Numerical stability
 
-The implementation is designed to always produce finite results for finite input:
+For finite input the method always returns finite results:
 
-- **Constant criteria.** A criterion with the same value for every alternative (f* = f⁻), or one whose values differ only by rounding noise, does not distinguish the alternatives. It contributes `0` to S and R instead of producing `0 / 0 = NaN`.
-- **Equal S or R.** If all alternatives share the same S (or R), the corresponding term of Q is `0`.
-- **Tolerant comparisons.** The C1 / C2 checks and the compromise set threshold use a small relative tolerance (128 ulp), so a Q difference that equals DQ in exact arithmetic is not flipped by rounding errors.
-- **Deterministic ties.** Alternatives with equal Q are ranked in input order.
-
+- A criterion with the same value for every alternative (f* = f⁻), or with values that differ only by rounding noise, does not distinguish the alternatives. It contributes `0` to S and R instead of producing `0 / 0 = NaN`.
+- If all alternatives have the same S (or R), that term of Q is `0`.
+- The C1 and C2 checks and the compromise set threshold use a small relative tolerance (128 ulp), so a Q difference that equals DQ in exact arithmetic is not flipped by rounding errors.
+- Alternatives with equal Q are ranked in input order.
