@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\McdaToolkit.Core\McdaToolkit.Core.csproj" />
+    <!-- Compiles against Core, but the package depends on McdaToolkit, which ships the Core DLL. -->
+    <ProjectReference Include="..\McdaToolkit.Core\McdaToolkit.Core.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\..\pack\McdaToolkit.Pack.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

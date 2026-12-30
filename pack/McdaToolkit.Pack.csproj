@@ -8,11 +8,33 @@
     <Description>A flexible .NET library for Multi-Criteria Decision Analysis (MCDA). Provides a pipeline-based architecture for structuring, evaluating, and solving decision-making problems with multiple conflicting criteria using pluggable MCDA methods and extensions.</Description>
   </PropertyGroup>
 
+  <!-- The project DLLs go into this one package (lib/net8.0) instead of becoming package dependencies:
+       McdaToolkit.Core etc. are not published on their own. Their NuGet dependencies are declared here instead. -->
+  <PropertyGroup>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeProjectReferencesInPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
   <ItemGroup>
-    <ProjectReference Include="..\src\McdaToolkit.Core\McdaToolkit.Core.csproj" />
-    <ProjectReference Include="..\src\McdaToolkit.Normalization\McdaToolkit.Normalization.csproj" />
-    <ProjectReference Include="..\src\McdaToolkit.Validation\McdaToolkit.Validation.csproj" />
-    <ProjectReference Include="..\src\McdaToolkit.Pipeline\McdaToolkit.Pipeline.csproj" />
+    <ProjectReference Include="..\src\McdaToolkit.Core\McdaToolkit.Core.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\src\McdaToolkit.Normalization\McdaToolkit.Normalization.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\src\McdaToolkit.Validation\McdaToolkit.Validation.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\src\McdaToolkit.Pipeline\McdaToolkit.Pipeline.csproj" PrivateAssets="all" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LightResults" />
+    <PackageReference Include="MathNet.Numerics" />
+  </ItemGroup>
+
+  <Target Name="IncludeProjectReferencesInPackage" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <_McdaProjectDll Include="@(ReferenceCopyLocalPaths)"
+                       Condition="'%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ProjectReference' And '%(Extension)' == '.dll'" />
+      <TfmSpecificPackageFile Include="@(_McdaProjectDll)" PackagePath="lib/$(TargetFramework)" />
+      <TfmSpecificPackageFile Include="@(_McdaProjectDll->'%(RootDir)%(Directory)%(Filename).xml')"
+                              Condition="Exists('%(RootDir)%(Directory)%(Filename).xml')"
+                              PackagePath="lib/$(TargetFramework)" />
+    </ItemGroup>
+  </Target>
 
 </Project>
