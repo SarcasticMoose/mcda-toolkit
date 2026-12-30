@@ -1,0 +1,116 @@
+name: Release candidate
+run-name: Release candidate from ${{ github.ref_name }}
+
+# Every push to an rc/** branch publishes a GitHub pre-release vX.Y.Z-rc.N with the packages attached.
+# Release candidates are never pushed to NuGet and never touch CHANGELOG.md.
+#
+# X.Y.Z comes from the branch name when it is one (rc/5.0.0 or rc/v5.0.0),
+# otherwise from conventional commits since the last stable tag (git cliff --bumped-version).
+# N is one more than the highest existing vX.Y.Z-rc.N tag.
+
+on:
+  push:
+    branches:
+      - 'rc/**'
+  workflow_dispatch:
+
+concurrency:
+  group: release-candidate-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  release-candidate:
+    if: startsWith(github.ref, 'refs/heads/rc/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: git-cliff
+
+      - name: Compute rc version
+        id: version
+        run: |
+          existing=$(git tag --points-at HEAD --list 'v*-rc.*' | head -n1)
+          if [ -n "$existing" ]; then
+            echo "::notice::HEAD is already released as $existing, nothing to do"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          name="${GITHUB_REF_NAME#rc/}"
+          if [[ "$name" =~ ^v?([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            base="v${BASH_REMATCH[1]}"
+          else
+            base=$(git cliff --bumped-version)
+          fi
+
+          if git rev-parse -q --verify "refs/tags/$base" >/dev/null; then
+            echo "::error::$base is already released, a release candidate for it makes no sense"
+            exit 1
+          fi
+
+          last=$(git tag --list "$base-rc.*" | sed 's/.*-rc\.//' | grep -E '^[0-9]+$' | sort -n | tail -n1)
+          version="$base-rc.$(( ${last:-0} + 1 ))"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version"
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.version.outputs.skip != 'true'
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Build and test
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          dotnet build -c Release
+          dotnet test -c Release --no-build
+
+      - name: Pack
+        if: steps.version.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: >
+          dotnet pack -c Release
+          -p:ReleaseVersion=${VERSION#v}
+          -o artifacts
+
+      - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.skip != 'true'
+        with:
+          name: packages
+          path: artifacts/*
+
+      - name: Tag
+        if: steps.version.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$VERSION" -m "$VERSION"
+          git push origin "$VERSION"
+
+      - name: GitHub pre-release
+        if: steps.version.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # rc tags are ignored by cliff.toml, so this lists everything since the last stable release.
+          git cliff --unreleased --strip all > RELEASE_NOTES.md
+          gh release create "$VERSION" artifacts/*.nupkg \
+            --title "$VERSION" --notes-file RELEASE_NOTES.md \
+            --prerelease --latest=false --verify-tag

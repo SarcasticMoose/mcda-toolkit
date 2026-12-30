@@ -1,0 +1,46 @@
+<Project>
+    <!-- Version is computed from the latest stable vX.Y.Z git tag (release candidates vX.Y.Z-rc.N are ignored).
+         The release pipelines pass -p:ReleaseVersion=... instead: that version is used as is.
+         (-p:Version=... would not work: properties set inside a target override it.) -->
+    <PropertyGroup>
+        <GetPackageVersionDependsOn>$(GetPackageVersionDependsOn);SetVersionFromGitTag</GetPackageVersionDependsOn>
+    </PropertyGroup>
+
+    <Target Name="SetVersionFromGitTag"
+            BeforeTargets="GetAssemblyVersion;_GetOutputItemsFromPack;GenerateNuspec">
+        <Exec Condition="'$(ReleaseVersion)' == ''"
+              Command="git describe --tags --abbrev=0 --match &quot;v[0-9]*.[0-9]*.[0-9]*&quot; --exclude &quot;*-*&quot;"
+              WorkingDirectory="$(MSBuildThisFileDirectory)"
+              ConsoleToMSBuild="true"
+              IgnoreExitCode="true"
+              EchoOff="true"
+              StandardOutputImportance="low"
+              StandardErrorImportance="low">
+            <Output TaskParameter="ConsoleOutput" PropertyName="_GitVersionTag" />
+            <Output TaskParameter="ExitCode" PropertyName="_GitDescribeExitCode" />
+        </Exec>
+
+        <PropertyGroup Condition="'$(ReleaseVersion)' == ''">
+            <_TagVersion Condition="'$(_GitDescribeExitCode)' == '0'">$(_GitVersionTag.Trim().TrimStart('v'))</_TagVersion>
+            <_TagVersion Condition="'$(_GitDescribeExitCode)' != '0'">0.0.0</_TagVersion>
+            <VersionSuffix Condition="'$(Configuration)' == 'Debug' And '$(VersionSuffix)' == ''">dev.$([System.DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))</VersionSuffix>
+            <VersionPrefix>$(_TagVersion)</VersionPrefix>
+        </PropertyGroup>
+
+        <!-- A prerelease sorts below its release (4.1.2-dev < 4.1.2), so a prerelease built after tag vX.Y.Z
+             is versioned X.Y.(Z+1)-suffix: it then ranks above the last release. -->
+        <PropertyGroup Condition="'$(ReleaseVersion)' == '' And '$(VersionSuffix)' != ''">
+            <_TagMajor>$([System.Version]::Parse('$(_TagVersion)').Major)</_TagMajor>
+            <_TagMinor>$([System.Version]::Parse('$(_TagVersion)').Minor)</_TagMinor>
+            <_TagPatch>$([System.Version]::Parse('$(_TagVersion)').Build)</_TagPatch>
+            <VersionPrefix>$(_TagMajor).$(_TagMinor).$([MSBuild]::Add($(_TagPatch), 1))</VersionPrefix>
+        </PropertyGroup>
+
+        <PropertyGroup>
+            <Version>$(VersionPrefix)</Version>
+            <Version Condition="'$(VersionSuffix)' != ''">$(VersionPrefix)-$(VersionSuffix)</Version>
+            <Version Condition="'$(ReleaseVersion)' != ''">$(ReleaseVersion)</Version>
+            <PackageVersion>$(Version)</PackageVersion>
+        </PropertyGroup>
+    </Target>
+</Project>
