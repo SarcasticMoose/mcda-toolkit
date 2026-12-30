@@ -5,7 +5,7 @@ package_description: The VIKOR method.
 
 # VIKOR
 
-VIKOR (VlseKriterijumska Optimizacija I Kompromisno Resenje) ranks alternatives by how close they are to the ideal solution, and picks a compromise when no alternative is best on every criterion. Besides the ranking, it tells you whether the top alternative is a clear winner or only one of several acceptable choices.
+VIKOR (VlseKriterijumska Optimizacija I Kompromisno Resenje) ranks alternatives by how close they are to the ideal solution, and picks a compromise when no alternative is best on every criterion. Besides the ranking, it tells you whether the top alternative is a clear winner or only one of several acceptable choices [[1]](#references).
 
 ## Installation
 
@@ -63,7 +63,7 @@ compromise solution: `BestAlternativeIndex` is `3` and `CompromiseSetIndices` is
 
 ### Decision rules
 
-Let a⁽¹⁾, a⁽²⁾, … be the alternatives sorted by ascending Q.
+The rules follow Opricovic and Tzeng [[1]](#references). Let a⁽¹⁾, a⁽²⁾, … be the alternatives sorted by ascending Q.
 
 - C1, acceptable advantage: `Q(a⁽²⁾) − Q(a⁽¹⁾) ≥ DQ`
 - C2, acceptable stability: a⁽¹⁾ is also the best alternative by S or by R.
@@ -87,3 +87,8 @@ A high V favours alternatives that do well on average across all criteria. A low
 :::caution
 V must be between `0.0` and `1.0` inclusive. Any other value throws an `ArgumentOutOfRangeException` when the method is built.
 :::
+
+## References
+
+1. Opricovic, S., & Tzeng, G.-H. (2004). Compromise solution by MCDM methods: A comparative analysis of VIKOR and TOPSIS.
+   *European Journal of Operational Research, 156*(2), 445–455. https://doi.org/10.1016/S0377-2217(03)00020-1
