@@ -27,6 +27,9 @@ public abstract class PipelineExecutor<TProblem, T>
         _problem = problem;
     }
 
+    /// <summary>The validated problem the executor was built from, before any step has run.</summary>
+    private protected TProblem Problem => _problem;
+
     /// <summary>Runs all pre-processing steps then executes the given method, returning a ranked result.</summary>
     /// <param name="method">The method to run on the prepared problem.</param>
     /// <param name="options">Options that control execution; the defaults are used when omitted.</param>

@@ -1,16 +1,11 @@
 using System.Numerics;
-using LightResults;
-using McdaToolkit.Core;
 using McdaToolkit.Core.Builders;
-using McdaToolkit.Validation;
 
 namespace McdaToolkit.Pipeline;
 
 /// <summary>Extension methods that start a crisp problem in the MCDA pipeline.</summary>
 public static class CrispPipelineBuilderExtensions
 {
-    private static readonly CrispInputValidation Validation = new();
-
     /// <summary>
     /// Sets the crisp decision matrix and criteria, transitioning to the processing configuration phase.
     /// The problem is validated here; the errors are returned by <see cref="AppliedCrispPipelineBuilder{T}.Build"/>.
@@ -23,11 +18,6 @@ public static class CrispPipelineBuilderExtensions
         ArgumentNullException.ThrowIfNull(builder);
         var problemBuilder = new CrispMcdaProblemBuilder<T>();
         configure(problemBuilder);
-        var problem = problemBuilder.Build();
-
-        var validation = Validation.Validate(problem.Data?.ToArray(), problem.Criteria?.ToList());
-        return new AppliedCrispPipelineBuilder<T>(validation.IsSuccess()
-            ? Result.Success(problem)
-            : Result.Failure<CrispMcdaProblem<T>>(validation.Errors));
+        return AppliedCrispPipelineBuilder<T>.FromProblem(problemBuilder.Build());
     }
 }

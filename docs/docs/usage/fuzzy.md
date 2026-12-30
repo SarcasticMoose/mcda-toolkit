@@ -149,3 +149,41 @@ in `Solution`. The page of each method explains its result.
 
 The executor knows which kind of problem it holds, so a method for crisp problems can't be passed to
 a fuzzy executor, nor the other way round: the code doesn't compile.
+
+## Comparing with a crisp method
+
+To see whether the uncertainty changes the decision, rank the same data with a crisp method too.
+`Defuzzify` turns the fuzzy problem of an executor into a crisp one and returns the crisp pipeline
+stage, so you add normalization and build it as usual:
+
+```csharp
+using McdaToolkit.Fuzzy.Defuzzification;
+
+var fuzzyRanking = executor.Execute(new FuzzyTopsisMethodBuilder<double>().Build());
+
+var crispBuilt = executor
+    .Defuzzify(DefuzzificationMethod.Centroid)
+    .ApplyNormalizationStep(n => n.WithMethod(NormalizationMethod.Vector))
+    .Build();
+
+if (crispBuilt.IsSuccess(out var crisp))
+{
+    var crispRanking = crisp.Execute(new TopsisMethodBuilder<double>().Build());
+}
+```
+
+Each rating and weight becomes one number:
+
+| `DefuzzificationMethod` | Value of `(l, m, u)` |
+| --- | --- |
+| `Centroid` | `(l + m + u) / 3` |
+| `GradedMean` | `(l + 4m + u) / 6` |
+
+Crisp weights must add up to 1 and fuzzy weights don't, so the defuzzified weights are divided by
+their sum. Their ratios stay the same. `Build` then runs the crisp checks listed in
+[Build and execute](./pipeline/build-and-execute.mdx#build); if every weight defuzzifies to 0, it
+reports `WeightNotSumToOneError`.
+
+Defuzzification drops the spread between `l` and `u`, so the two rankings can differ. The choice of
+`DefuzzificationMethod` affects the crisp ranking too. A crisp method also normalizes differently
+from a fuzzy one, so part of any difference comes from the methods themselves.

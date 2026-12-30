@@ -3,6 +3,7 @@ using LightResults;
 using McdaToolkit.Core;
 using McdaToolkit.Core.Abstractions;
 using McdaToolkit.Pipeline.Steps;
+using McdaToolkit.Validation;
 
 namespace McdaToolkit.Pipeline;
 
@@ -18,9 +19,23 @@ namespace McdaToolkit.Pipeline;
 public class AppliedCrispPipelineBuilder<T> : AppliedPipelineBuilder<CrispMcdaProblem<T>, T>
     where T : struct, IFloatingPointIeee754<T>
 {
-    internal AppliedCrispPipelineBuilder(Result<CrispMcdaProblem<T>> problem)
+    private static readonly CrispInputValidation Validation = new();
+
+    private AppliedCrispPipelineBuilder(Result<CrispMcdaProblem<T>> problem)
         : base(problem)
     {
+    }
+
+    /// <summary>
+    /// Validates <paramref name="problem"/> and creates the builder stage for it;
+    /// the validation errors are returned by <see cref="Build"/>.
+    /// </summary>
+    internal static AppliedCrispPipelineBuilder<T> FromProblem(CrispMcdaProblem<T> problem)
+    {
+        var validation = Validation.Validate(problem.Data?.ToArray(), problem.Criteria?.ToList());
+        return new AppliedCrispPipelineBuilder<T>(validation.IsSuccess()
+            ? Result.Success(problem)
+            : Result.Failure<CrispMcdaProblem<T>>(validation.Errors));
     }
 
     /// <summary>
