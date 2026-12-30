@@ -25,13 +25,16 @@ public sealed record VikorMethodResult<T> : IMcdaResult<T>
     public required T DQ { get; init; }
 
     /// <summary>
-    /// Gets the indices of the alternatives that belong to the compromise set.
+    /// Gets the 1-based indices of the alternatives that belong to the compromise set, in ranking order (ascending Q).
+    /// Contains only the best alternative when both acceptable advantage (C1) and acceptable stability (C2) hold;
+    /// the two best alternatives when only C2 fails; otherwise all alternatives whose Q differs from the best by less than <see cref="DQ"/>.
     /// </summary>
     public required IReadOnlyCollection<int> CompromiseSetIndices { get; init; }
 
     /// <summary>
-    /// Gets the index of the selected best alternative if a unique compromise
-    /// solution exists; otherwise, <see langword="null"/>.
+    /// Gets the 1-based index of the selected best alternative if a unique compromise
+    /// solution exists (both acceptable advantage and acceptable stability hold);
+    /// otherwise, <see langword="null"/>.
     /// </summary>
     public required int? BestAlternativeIndex { get; init; }
 }
