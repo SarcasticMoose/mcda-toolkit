@@ -18,7 +18,7 @@ public class VikorNumericalStabilityTests
         };
 
         var built = new PipelineBuilder<float>()
-            .ApplyData(problem => problem
+            .ApplyCrispData(problem => problem
                 .WithMatrix(matrix)
                 .AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(0.4f))
                 .AddCriterion(c => c.WithType(CriterionType.Cost).WithWeight(0.4f))

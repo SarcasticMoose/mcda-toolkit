@@ -13,7 +13,7 @@ and a method on it. Neither throws on invalid input: both return a `Result` from
 
 ```csharp
 var built = new PipelineBuilder<double>()
-    .ApplyData(problem => { /* matrix and criteria */ })
+    .ApplyCrispData(problem => { /* matrix and criteria */ })
     .ApplyNormalizationStep(n => n.WithMethod(NormalizationMethod.Vector))
     .Build();
 

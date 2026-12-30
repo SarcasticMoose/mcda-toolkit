@@ -40,7 +40,7 @@ this; the pipeline checks the whole problem when you call `Build` and reports ev
 ## Describing the problem
 
 A fuzzy problem runs in the same [pipeline](./pipeline/problem.mdx) as a crisp one. The only
-difference is the first call: `ApplyFuzzyData` instead of `ApplyData`, then `Build` and `Execute` as
+difference is the first call: `ApplyFuzzyData` instead of `ApplyCrispData`, then `Build` and `Execute` as
 usual. The matrix holds TFNs, and each criterion gets a fuzzy weight. `ApplyFuzzyData` comes from the
 `McdaToolkit.Fuzzy.Pipeline` namespace.
 

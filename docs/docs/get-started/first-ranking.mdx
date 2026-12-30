@@ -40,7 +40,7 @@ using McdaToolkit.Extensions.Algorithms.Topsis;
 string[] laptops = ["Laptop A", "Laptop B", "Laptop C"];
 
 var built = new PipelineBuilder<double>()
-    .ApplyData(problem =>
+    .ApplyCrispData(problem =>
     {
         // One row per alternative, one column per criterion.
         problem.WithMatrix(new double[,]
@@ -94,7 +94,7 @@ Best: Laptop C
 
 What each part does:
 
-1. `ApplyData` describes the problem: the matrix and one `AddCriterion` call per column, in column order.
+1. `ApplyCrispData` describes the problem: the matrix and one `AddCriterion` call per column, in column order.
 2. `ApplyNormalizationStep` brings the columns to a common scale, so price in thousands doesn't
    outweigh battery hours. Steps run in the order you add them.
 3. `Build()` validates the input and returns the executor that runs methods.

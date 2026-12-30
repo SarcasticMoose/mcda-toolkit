@@ -22,7 +22,7 @@ Problems are not created directly: the builders are handed to you by the pipelin
 
 ```csharp
 var built = new PipelineBuilder<double>()
-    .ApplyData(problem => problem
+    .ApplyCrispData(problem => problem
         .WithMatrix(new[,]
         {
             { 8.0, 7.0 },

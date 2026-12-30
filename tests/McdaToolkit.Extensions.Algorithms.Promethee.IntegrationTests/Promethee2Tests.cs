@@ -21,7 +21,7 @@ public class Promethee2Tests
     private static Promethee2MethodResult<double> Run(Promethee2MethodBuilder<double> builder)
     {
         var built = new PipelineBuilder<double>()
-            .ApplyData(problem =>
+            .ApplyCrispData(problem =>
             {
                 problem.WithMatrix(Matrix);
                 for (int j = 0; j < Weights.Length; j++)

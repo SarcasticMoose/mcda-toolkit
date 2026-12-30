@@ -24,7 +24,7 @@ const StarIcon = () => (
 );
 
 const heroCode = `var pipeline = new PipelineBuilder<double>()
-    .ApplyData(problem =>
+    .ApplyCrispData(problem =>
     {
         problem.WithMatrix(matrix);
         problem.AddCriterion(c =>

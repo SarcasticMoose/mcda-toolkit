@@ -11,11 +11,11 @@ written in one order:
 | Call | Returns |
 | --- | --- |
 | `new PipelineBuilder<T>()` | `PipelineBuilder<T>` |
-| `.ApplyData(…)` | `AppliedCrispPipelineBuilder<T>` |
+| `.ApplyCrispData(…)` | `AppliedCrispPipelineBuilder<T>` |
 | `.Build()` | `Result<CrispPipelineExecutor<T>>` |
 | `.Execute(method)` | `Result<McdaSolved<T, TResult>>` |
 
-Steps can only be added after `ApplyData`, because they work on the data, and there is no way to add
+Steps can only be added after `ApplyCrispData`, because they work on the data, and there is no way to add
 a step to a built executor. `Execute` can be called as many times as you like.
 
 ## One engine for every kind of problem
@@ -31,7 +31,7 @@ The types above are the crisp face of a pipeline that is generic over the proble
 | `IMcdaMethod<TProblem, T, TResult>` | `ICrispMcdaMethod<T, TResult>` | `IFuzzyMcdaMethod<T, TResult>` |
 
 Steps, validation and execution are implemented once, in the generic types. Both kinds start from
-`new PipelineBuilder<T>()`: `ApplyData` gives a crisp problem, `ApplyFuzzyData` a
+`new PipelineBuilder<T>()`: `ApplyCrispData` gives a crisp problem, `ApplyFuzzyData` a
 [fuzzy](../fuzzy.md) one. Because the problem type is part of the executor's type, a method only
 accepts the kind of problem it was written for.
 

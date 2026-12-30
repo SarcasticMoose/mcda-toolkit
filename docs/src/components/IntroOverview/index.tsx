@@ -19,7 +19,7 @@ type Stop = {
 
 const stops: Stop[] = [
   { title: 'Data', api: 'matrix + criteria', note: <>in code; file importers planned</> },
-  { title: 'Problem', api: '.ApplyData(…)', note: 'alternatives, criteria, weights', core: true },
+  { title: 'Problem', api: '.ApplyCrispData(…)', note: 'alternatives, criteria, weights', core: true },
   { title: 'Steps', api: '.ApplyNormalizationStep(…)', note: 'run in the order added', core: true },
   { title: 'Validate', api: '.Build()', note: 'bad input gives a failed Result', core: true },
   { title: 'Method', api: '.Execute(method)', note: null, highlight: true },
