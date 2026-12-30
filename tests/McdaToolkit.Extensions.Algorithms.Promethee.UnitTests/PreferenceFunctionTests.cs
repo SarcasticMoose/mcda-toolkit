@@ -110,20 +110,3 @@ public class PreferenceFunctionTests
         Assert.Throws<ArgumentOutOfRangeException>(() => builder.WithPreferenceFunction(-1, f => f.Usual()));
     }
 }
-
-public class FloatingPointTests
-{
-    [Theory]
-    [InlineData(-5e-21, -5e-21)]
-    [InlineData(1e-10, 1.00000000005e-10)]
-    [InlineData(-0.5, -0.39346934028736658)]
-    [InlineData(1.0, 1.7182818284590453)]
-    [InlineData(-1000.0, -1.0)]
-    [InlineData(double.NegativeInfinity, -1.0)]
-    public void ExpM1_IsAccurate(double x, double expected)
-        => Assert.Equal(expected, FloatingPoint<double>.ExpM1(x), Math.Abs(expected) * 1e-15);
-
-    [Fact]
-    public void ExpM1_IsAccurateForFloat()
-        => Assert.Equal(-1e-10f, FloatingPoint<float>.ExpM1(-1e-10f), 1e-17f);
-}

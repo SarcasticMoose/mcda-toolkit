@@ -1,9 +1,9 @@
 using System.Numerics;
 
-namespace McdaToolkit.Extensions.Algorithms.Promethee;
+namespace McdaToolkit.Core.Numerics;
 
 /// <summary>
-/// Tolerant floating-point comparisons and compensated summation shared by the PROMETHEE implementation.
+/// Tolerant floating-point comparisons and accurate elementary functions shared by the MCDA method implementations.
 /// </summary>
 internal static class FloatingPoint<T>
     where T : struct, IFloatingPointIeee754<T>
@@ -59,30 +59,8 @@ internal static class FloatingPoint<T>
     /// <summary>
     /// <paramref name="a"/> &lt; <paramref name="b"/> by more than the tolerance
     /// (relative to the magnitude of the operands, but at least absolute).
-    /// Intended for values of order one, such as outranking flows.
+    /// Intended for values of order one, such as VIKOR Q values or PROMETHEE outranking flows.
     /// </summary>
     internal static bool IsLess(T a, T b)
         => b - a > Tolerance * T.Max(T.One, T.Max(T.Abs(a), T.Abs(b)));
-}
-
-/// <summary>
-/// Neumaier (improved Kahan) compensated sum: the rounding error of every addition is accumulated separately,
-/// so the error of the total does not grow with the number of terms.
-/// </summary>
-internal struct CompensatedSum<T>
-    where T : struct, IFloatingPointIeee754<T>
-{
-    private T _sum;
-    private T _compensation;
-
-    public void Add(T value)
-    {
-        var total = _sum + value;
-        _compensation += T.Abs(_sum) >= T.Abs(value)
-            ? (_sum - total) + value
-            : (value - total) + _sum;
-        _sum = total;
-    }
-
-    public readonly T Value => _sum + _compensation;
 }

@@ -1,5 +1,6 @@
 using McdaToolkit.Core;
 using McdaToolkit.Core.Abstractions;
+using McdaToolkit.Core.Numerics;
 using McdaToolkit.Extensions.Algorithms.Promethee.Preference;
 using McdaToolkit.Extensions.Algorithms.Promethee.Result;
 

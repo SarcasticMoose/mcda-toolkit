@@ -1,6 +1,7 @@
 ﻿using MathNet.Numerics.LinearAlgebra;
 using McdaToolkit.Core;
 using McdaToolkit.Core.Abstractions;
+using McdaToolkit.Core.Numerics;
 using McdaToolkit.Extensions.Algorithms.Vikor.Result;
 
 namespace McdaToolkit.Extensions.Algorithms.Vikor;
@@ -29,12 +30,6 @@ namespace McdaToolkit.Extensions.Algorithms.Vikor;
 internal sealed class VikorMethod<T>(VikorMethodParameters<T> methodParameters) : IMcdaMethod<T, VikorMethodResult<T>>
     where T : struct, System.Numerics.IFloatingPointIeee754<T>
 {
-    /// <summary>
-    /// Relative tolerance used for comparisons: 128 units in the last place at 1.0
-    /// (≈ 2.8e-14 for <see cref="double"/>, ≈ 1.5e-5 for <see cref="float"/>).
-    /// </summary>
-    internal static readonly T Tolerance = T.CreateChecked(128) * (T.BitIncrement(T.One) - T.One);
-
     public VikorMethodResult<T> Execute(McdaProblem<T> problem)
     {
         var alternativesCount = problem.Data.RowCount;
@@ -55,7 +50,7 @@ internal sealed class VikorMethod<T>(VikorMethodParameters<T> methodParameters) 
         for (int j = 0; j < problem.Data.ColumnCount; j++)
         {
             var range = fStar[j] - fMinus[j];
-            if (IsNegligible(range, T.Max(T.Abs(fStar[j]), T.Abs(fMinus[j]))))
+            if (FloatingPoint<T>.IsNegligible(range, T.Max(T.Abs(fStar[j]), T.Abs(fMinus[j]))))
             {
                 continue;
             }
@@ -78,7 +73,7 @@ internal sealed class VikorMethod<T>(VikorMethodParameters<T> methodParameters) 
         var best = ranking[0];
         var second = ranking[1];
 
-        var hasAcceptableAdvantage = !IsLess(q[second] - q[best], dq);
+        var hasAcceptableAdvantage = !FloatingPoint<T>.IsLess(q[second] - q[best], dq);
         var hasAcceptableStability = IsMinimum(s[best], s) || IsMinimum(r[best], r);
 
         return new VikorMethodResult<T>
@@ -120,7 +115,7 @@ internal sealed class VikorMethod<T>(VikorMethodParameters<T> methodParameters) 
 
         var qBest = q[ranking[0]];
         return [.. ranking
-            .TakeWhile(i => IsLess(q[i] - qBest, dq))
+            .TakeWhile(i => FloatingPoint<T>.IsLess(q[i] - qBest, dq))
             .Select(i => i + 1)];
     }
 
@@ -133,7 +128,7 @@ internal sealed class VikorMethod<T>(VikorMethodParameters<T> methodParameters) 
         var max = values.Maximum();
         var range = max - min;
 
-        return IsNegligible(range, T.Max(T.Abs(min), T.Abs(max)))
+        return FloatingPoint<T>.IsNegligible(range, T.Max(T.Abs(min), T.Abs(max)))
             ? Vector<T>.Build.Dense(values.Count)
             : values.Map(x => (x - min) / range);
     }
@@ -152,19 +147,5 @@ internal sealed class VikorMethod<T>(VikorMethodParameters<T> methodParameters) 
         return ranking;
     }
 
-    private static bool IsMinimum(T value, Vector<T> values) => !IsLess(values.Minimum(), value);
-
-    /// <summary>
-    /// <paramref name="a"/> &lt; <paramref name="b"/> by more than the tolerance
-    /// (relative to the magnitude of the operands, but at least absolute).
-    /// </summary>
-    private static bool IsLess(T a, T b)
-        => b - a > Tolerance * T.Max(T.One, T.Max(T.Abs(a), T.Abs(b)));
-
-    /// <summary>
-    /// <paramref name="difference"/> is zero or indistinguishable from rounding noise
-    /// relative to <paramref name="magnitude"/>.
-    /// </summary>
-    private static bool IsNegligible(T difference, T magnitude)
-        => T.Abs(difference) <= Tolerance * magnitude;
+    private static bool IsMinimum(T value, Vector<T> values) => !FloatingPoint<T>.IsLess(values.Minimum(), value);
 }

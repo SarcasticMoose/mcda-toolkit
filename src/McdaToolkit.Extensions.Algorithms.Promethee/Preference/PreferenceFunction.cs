@@ -1,4 +1,5 @@
 using System.Numerics;
+using McdaToolkit.Core.Numerics;
 
 namespace McdaToolkit.Extensions.Algorithms.Promethee.Preference;
 
