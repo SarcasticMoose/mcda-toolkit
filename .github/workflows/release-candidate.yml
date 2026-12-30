@@ -72,10 +72,14 @@ jobs:
             8.0.x
             10.0.x
 
+      # Build once with the release version, then pack those binaries:
+      # a second restore in pack failed for the test projects without logging an error.
       - name: Build and test
         if: steps.version.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          dotnet build -c Release
+          dotnet build -c Release -p:ReleaseVersion=${VERSION#v}
           dotnet test -c Release --no-build
 
       - name: Pack
@@ -83,7 +87,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: >
-          dotnet pack -c Release
+          dotnet pack -c Release --no-build --no-restore
           -p:ReleaseVersion=${VERSION#v}
           -o artifacts
 
