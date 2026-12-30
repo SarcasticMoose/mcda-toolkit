@@ -53,3 +53,4 @@ For finite input the method always returns finite results that do not depend on 
 
 - D⁺ and D⁻ are computed with a scaled sum of squares, as in BLAS `nrm2`. Each difference is divided by the largest absolute difference before squaring, and the result is scaled back at the end. Very large or very small values therefore never overflow to `Infinity` or underflow to `0`, which matters mostly for `float` or unnormalized data.
 - If D⁺ = D⁻ = 0, which happens when all alternatives are identical, the score is `0.5` instead of `0 / 0`.
+- Scores that are equal up to rounding errors (128 ulp) count as a tie, and `BestAlternativeIndex` picks the first of them. Rounding noise does not decide the best alternative.

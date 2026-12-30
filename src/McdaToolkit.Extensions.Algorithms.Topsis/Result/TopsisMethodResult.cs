@@ -20,7 +20,7 @@ public sealed record TopsisMethodResult<T> : IMcdaResult<T>
 
     /// <summary>
     /// Gets the 1-based index of the alternative with the highest closeness coefficient.
-    /// When several alternatives share the highest score, the first one is returned.
+    /// When several alternatives share the highest score (up to rounding errors), the first one is returned.
     /// </summary>
     public required int BestAlternativeIndex { get; init; }
 }

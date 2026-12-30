@@ -1,6 +1,7 @@
 using MathNet.Numerics.LinearAlgebra;
 using McdaToolkit.Core;
 using McdaToolkit.Core.Abstractions;
+using McdaToolkit.Core.Numerics;
 using McdaToolkit.Extensions.Algorithms.Topsis.Result;
 
 namespace McdaToolkit.Extensions.Algorithms.Topsis;
@@ -20,6 +21,7 @@ namespace McdaToolkit.Extensions.Algorithms.Topsis;
 /// so squaring the differences can neither overflow nor underflow, regardless of the magnitude of the data.</item>
 /// <item>When an alternative coincides with both ideal solutions (D+ = D− = 0, i.e. all alternatives are identical),
 /// the closeness coefficient is defined as 1/2 instead of producing NaN.</item>
+/// <item>Scores equal up to rounding errors (128 ulp) count as a tie, which is resolved by input order.</item>
 /// </list>
 /// </para>
 /// </remarks>
@@ -35,7 +37,6 @@ internal sealed class TopsisMethod<T> : IMcdaMethod<T, TopsisMethodResult<T>>
         var idealWorst = weightedMatrix.GetColMin();
 
         var alternatives = new TopsisMethodAlternativeResult<T>[weightedMatrix.RowCount];
-        var bestIndex = 0;
 
         for (int i = 0; i < weightedMatrix.RowCount; i++)
         {
@@ -49,18 +50,23 @@ internal sealed class TopsisMethod<T> : IMcdaMethod<T, TopsisMethodResult<T>>
                 DistanceToAntiIdeal = dMinus,
                 Score = ClosenessCoefficient(dPlus, dMinus)
             };
-
-            if (alternatives[i].Score > alternatives[bestIndex].Score)
-            {
-                bestIndex = i;
-            }
         }
 
         return new TopsisMethodResult<T>
         {
             Alternatives = alternatives,
-            BestAlternativeIndex = bestIndex + 1
+            BestAlternativeIndex = GetBestAlternativeIndex(alternatives)
         };
+    }
+
+    /// <summary>
+    /// 1-based index of the first alternative whose score is equal to the highest score up to the tolerance,
+    /// so scores that are tied in exact arithmetic are resolved by input order and not by rounding noise.
+    /// </summary>
+    private static int GetBestAlternativeIndex(TopsisMethodAlternativeResult<T>[] alternatives)
+    {
+        var max = alternatives.Max(x => x.Score);
+        return Array.FindIndex(alternatives, x => !FloatingPoint<T>.IsLess(x.Score, max)) + 1;
     }
 
     /// <summary>

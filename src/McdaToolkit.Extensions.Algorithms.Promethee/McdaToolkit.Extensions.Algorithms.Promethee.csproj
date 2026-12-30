@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- Compiles against Core, but the package depends on McdaToolkit, which ships the Core DLL. -->
+    <ProjectReference Include="..\McdaToolkit.Core\McdaToolkit.Core.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\..\pack\McdaToolkit.Pack.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <Description>PROMETHEE II (Preference Ranking Organization METHod for Enrichment of Evaluations) method implementation for the MCDA Toolkit. Ranks alternatives by their net outranking flow, computed from pairwise comparisons with configurable preference functions per criterion.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="McdaToolkit.Extensions.Algorithms.Promethee.UnitTests" />
+  </ItemGroup>
+
+</Project>

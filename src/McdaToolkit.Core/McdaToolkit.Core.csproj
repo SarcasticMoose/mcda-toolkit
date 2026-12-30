@@ -10,6 +10,7 @@
         <InternalsVisibleTo Include="McdaToolkit.Normalization" />
         <InternalsVisibleTo Include="McdaToolkit.Extensions.Algorithms.Vikor" />
         <InternalsVisibleTo Include="McdaToolkit.Extensions.Algorithms.Topsis" />
+        <InternalsVisibleTo Include="McdaToolkit.Extensions.Algorithms.Promethee" />
     </ItemGroup>
 
     <ItemGroup>
@@ -18,6 +19,7 @@
         <InternalsVisibleTo Include="McdaToolkit.Validation.UnitTests" />
         <InternalsVisibleTo Include="McdaToolkit.Extensions.Algorithms.Vikor.UnitTests" />
         <InternalsVisibleTo Include="McdaToolkit.Extensions.Algorithms.Topsis.UnitTests" />
+        <InternalsVisibleTo Include="McdaToolkit.Extensions.Algorithms.Promethee.UnitTests" />
     </ItemGroup>
 
 
