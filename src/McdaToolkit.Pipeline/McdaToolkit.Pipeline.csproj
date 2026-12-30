@@ -13,5 +13,6 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="McdaToolkit.Normalization" />
+        <InternalsVisibleTo Include="McdaToolkit.Fuzzy" />
     </ItemGroup>
 </Project>

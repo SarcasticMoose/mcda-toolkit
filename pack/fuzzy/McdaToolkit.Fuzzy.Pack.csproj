@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <!-- Same layout as McdaToolkit: the McdaToolkit.Fuzzy DLL goes into this package (lib/net8.0) and is not published
-       on its own. Core and Validation come from the McdaToolkit package, declared here as a dependency. -->
+       on its own. Core, Validation and Pipeline come from the McdaToolkit package, declared here as a dependency. -->
   <PropertyGroup>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeProjectReferencesInPackage</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>

@@ -1,20 +1,27 @@
 using System.Numerics;
 using LightResults;
+using McdaToolkit.Pipeline;
+using McdaToolkit.Pipeline.Steps;
 
 namespace McdaToolkit.Fuzzy.Pipeline;
 
 /// <summary>
-/// The pipeline builder stage that becomes available after the fuzzy decision problem has been configured.
+/// The pipeline builder stage that becomes available after a fuzzy decision problem has been configured.
 /// Creates a validated <see cref="FuzzyPipelineExecutor{T}"/>.
 /// </summary>
-public class AppliedFuzzyPipelineBuilder<T>
+public class AppliedFuzzyPipelineBuilder<T> : AppliedPipelineBuilder<FuzzyMcdaProblem<T>, T>
     where T : struct, IFloatingPointIeee754<T>
 {
-    private readonly Result<FuzzyMcdaProblem<T>> _problem;
-
     internal AppliedFuzzyPipelineBuilder(Result<FuzzyMcdaProblem<T>> problem)
+        : base(problem)
     {
-        _problem = problem;
+    }
+
+    /// <summary>Adds a processing step that works on the fuzzy problem.</summary>
+    internal AppliedFuzzyPipelineBuilder<T> AddProcessingStep(IPreProcessingStep<FuzzyMcdaProblem<T>, T> step)
+    {
+        AddStep(step);
+        return this;
     }
 
     /// <summary>
@@ -22,7 +29,5 @@ public class AppliedFuzzyPipelineBuilder<T>
     /// including linguistic terms the scales do not define.
     /// </summary>
     public Result<FuzzyPipelineExecutor<T>> Build()
-        => _problem.IsSuccess(out var problem)
-            ? Result.Success(new FuzzyPipelineExecutor<T>(problem))
-            : _problem.AsFailure<FuzzyPipelineExecutor<T>>();
+        => BuildExecutor((steps, problem) => new FuzzyPipelineExecutor<T>(steps, problem));
 }

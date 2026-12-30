@@ -11,8 +11,8 @@ public static class NormalizationStepBuilderExtensions
     /// <summary>
     /// Adds a normalization step to the pipeline using the specified configuration.
     /// </summary>
-    public static AppliedDataPipelineBuilder<T> ApplyNormalizationStep<T>(
-        this AppliedDataPipelineBuilder<T> builder,
+    public static AppliedCrispPipelineBuilder<T> ApplyNormalizationStep<T>(
+        this AppliedCrispPipelineBuilder<T> builder,
         Action<NormalizationStepBuilder<T>> configure)
         where T : struct, IFloatingPointIeee754<T>
     {

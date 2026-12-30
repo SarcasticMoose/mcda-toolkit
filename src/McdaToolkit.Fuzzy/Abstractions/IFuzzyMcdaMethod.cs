@@ -8,9 +8,6 @@ namespace McdaToolkit.Fuzzy.Abstractions;
 /// </summary>
 /// <typeparam name="TInput">Numeric type of the fuzzy numbers and calculations.</typeparam>
 /// <typeparam name="TOutput">Type of result returned by the method.</typeparam>
-public interface IFuzzyMcdaMethod<TInput, TOutput>
+public interface IFuzzyMcdaMethod<TInput, TOutput> : IMcdaMethod<FuzzyMcdaProblem<TInput>, TInput, TOutput>
     where TInput : struct, IFloatingPointIeee754<TInput>
-    where TOutput : IMcdaResult<TInput>
-{
-    internal TOutput Execute(FuzzyMcdaProblem<TInput> problem);
-}
+    where TOutput : IMcdaResult<TInput>;

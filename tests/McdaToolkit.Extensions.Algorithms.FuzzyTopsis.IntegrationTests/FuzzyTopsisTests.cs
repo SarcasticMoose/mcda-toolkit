@@ -1,6 +1,7 @@
 using McdaToolkit.Core;
 using McdaToolkit.Fuzzy.Linguistic;
 using McdaToolkit.Fuzzy.Pipeline;
+using McdaToolkit.Pipeline;
 using McdaToolkit.Fuzzy.Validation.Errors;
 
 namespace McdaToolkit.Extensions.Algorithms.FuzzyTopsis.IntegrationTests;
@@ -14,8 +15,8 @@ public class FuzzyTopsisTests
     [Fact]
     public void Execute_WithLinguisticTerms_ReturnsExpectedScores()
     {
-        var built = new FuzzyPipelineBuilder<double>()
-            .ApplyData(problem => problem
+        var built = new PipelineBuilder<double>()
+            .ApplyFuzzyData(problem => problem
                 .WithMatrix(new[,]
                 {
                     { "Good", "Very Good", "Fair", "Medium Good" },
@@ -43,8 +44,8 @@ public class FuzzyTopsisTests
     [Fact]
     public void Build_Fails_ForUnknownTerm()
     {
-        var built = new FuzzyPipelineBuilder<double>()
-            .ApplyData(problem => problem
+        var built = new PipelineBuilder<double>()
+            .ApplyFuzzyData(problem => problem
                 .WithMatrix(new[,] { { "Good" }, { "Excellent" } }, Ratings)
                 .AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight("High", Weights)))
             .Build();

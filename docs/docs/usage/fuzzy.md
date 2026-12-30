@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-description: Ratings and weights as triangular fuzzy numbers or linguistic terms, validated and run through the fuzzy pipeline.
+description: Ratings and weights as triangular fuzzy numbers or linguistic terms, validated and run through the pipeline.
 ---
 
 # Fuzzy numbers
@@ -39,12 +39,14 @@ this; the pipeline checks the whole problem when you call `Build` and reports ev
 
 ## Describing the problem
 
-The fuzzy pipeline has the same shape as the [regular one](./pipeline/problem.mdx): `ApplyData`,
-then `Build`, then `Execute`. The matrix holds TFNs, and each criterion gets a fuzzy weight.
+A fuzzy problem runs in the same [pipeline](./pipeline/problem.mdx) as a crisp one. The only
+difference is the first call: `ApplyFuzzyData` instead of `ApplyData`, then `Build` and `Execute` as
+usual. The matrix holds TFNs, and each criterion gets a fuzzy weight. `ApplyFuzzyData` comes from the
+`McdaToolkit.Fuzzy.Pipeline` namespace.
 
 ```csharp
-var built = new FuzzyPipelineBuilder<double>()
-    .ApplyData(problem => problem
+var built = new PipelineBuilder<double>()
+    .ApplyFuzzyData(problem => problem
         .WithMatrix(new TriangularFuzzyNumber<double>[,]
         {
             { new(7, 9, 10), new(3, 4, 5) },
@@ -59,7 +61,7 @@ var built = new FuzzyPipelineBuilder<double>()
 
 `WithWeight` takes a TFN, a plain number (stored as `(w, w, w)`) or a linguistic term.
 
-Unlike the regular pipeline, there is no normalization step to add: a fuzzy method normalizes the
+Unlike a crisp problem, a fuzzy one needs no normalization step: a fuzzy method normalizes the
 fuzzy matrix itself and applies `CriterionType.Cost` on the way.
 
 ## Linguistic terms
@@ -71,8 +73,8 @@ matrix and the weights accept terms:
 var ratings = LinguisticScales<double>.SevenLevelRating;
 var weights = LinguisticScales<double>.SevenLevelWeight;
 
-new FuzzyPipelineBuilder<double>()
-    .ApplyData(problem => problem
+new PipelineBuilder<double>()
+    .ApplyFuzzyData(problem => problem
         .WithMatrix(new[,]
         {
             { "Good",        "Very Good" },
@@ -142,5 +144,8 @@ var method = new FuzzyTopsisMethodBuilder<double>().Build();
 var ranking = executor.Execute(method);
 ```
 
-As in the regular pipeline, the result is a `Result<McdaSolved<T, TResult>>` with the method's result
+As for a crisp problem, the result is a `Result<McdaSolved<T, TResult>>` with the method's result
 in `Solution`. The page of each method explains its result.
+
+The executor knows which kind of problem it holds, so a method for crisp problems can't be passed to
+a fuzzy executor, nor the other way round: the code doesn't compile.

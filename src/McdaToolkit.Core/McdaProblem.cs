@@ -1,10 +1,11 @@
 using System.Numerics;
 using MathNet.Numerics.LinearAlgebra;
+using McdaToolkit.Core.Abstractions;
 
 namespace McdaToolkit.Core;
 
 /// <summary>Represents an MCDA problem: a decision matrix paired with criterion definitions.</summary>
-public record McdaProblem<T>
+public record McdaProblem<T> : IMcdaProblem<T>
     where T : struct, IFloatingPointIeee754<T>
 {
     internal McdaProblem(Matrix<T> data, CriterionDefinition<T>[] criterias)

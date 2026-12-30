@@ -1,24 +1,17 @@
 using System.Numerics;
-using LightResults;
-using McdaToolkit.Core;
-using McdaToolkit.Core.Abstractions;
-using McdaToolkit.Fuzzy.Abstractions;
+using McdaToolkit.Pipeline;
+using McdaToolkit.Pipeline.Steps;
 
 namespace McdaToolkit.Fuzzy.Pipeline;
 
-/// <summary>Executes fuzzy MCDA methods against a validated fuzzy decision problem.</summary>
-public class FuzzyPipelineExecutor<T>
+/// <summary>Executes a pre-built MCDA processing pipeline against a fixed fuzzy decision problem.</summary>
+public class FuzzyPipelineExecutor<T> : PipelineExecutor<FuzzyMcdaProblem<T>, T>
     where T : struct, IFloatingPointIeee754<T>
 {
-    private readonly FuzzyMcdaProblem<T> _problem;
-
-    internal FuzzyPipelineExecutor(FuzzyMcdaProblem<T> problem)
+    internal FuzzyPipelineExecutor(
+        IReadOnlyList<IPreProcessingStep<FuzzyMcdaProblem<T>, T>> steps,
+        FuzzyMcdaProblem<T> problem)
+        : base(steps, problem)
     {
-        _problem = problem;
     }
-
-    /// <summary>Executes the given method and returns its result.</summary>
-    public Result<McdaSolved<T, TMcdaResult>> Execute<TMcdaResult>(IFuzzyMcdaMethod<T, TMcdaResult> method)
-        where TMcdaResult : IMcdaResult<T>
-        => Result.Success(new McdaSolved<T, TMcdaResult> { Solution = method.Execute(_problem) });
 }

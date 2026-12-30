@@ -11,22 +11,41 @@ written in one order:
 | Call | Returns |
 | --- | --- |
 | `new PipelineBuilder<T>()` | `PipelineBuilder<T>` |
-| `.ApplyData(…)` | `AppliedDataPipelineBuilder<T>` |
-| `.Build()` | `Result<PipelineExecutor<T>>` |
+| `.ApplyData(…)` | `AppliedCrispPipelineBuilder<T>` |
+| `.Build()` | `Result<CrispPipelineExecutor<T>>` |
 | `.Execute(method)` | `Result<McdaSolved<T, TResult>>` |
 
 Steps can only be added after `ApplyData`, because they work on the data, and there is no way to add
 a step to a built executor. `Execute` can be called as many times as you like.
 
+## One engine for every kind of problem
+
+The types above are the crisp face of a pipeline that is generic over the problem it runs:
+
+| Generic type | Crisp | Fuzzy |
+| --- | --- | --- |
+| `IMcdaProblem<T>` | `McdaProblem<T>` | `FuzzyMcdaProblem<T>` |
+| `AppliedPipelineBuilder<TProblem, T>` | `AppliedCrispPipelineBuilder<T>` | `AppliedFuzzyPipelineBuilder<T>` |
+| `PipelineExecutor<TProblem, T>` | `CrispPipelineExecutor<T>` | `FuzzyPipelineExecutor<T>` |
+| `IPreProcessingStep<TProblem, T>` | `ICrispPreProcessingStep<T>` | |
+| `IMcdaMethod<TProblem, T, TResult>` | `ICrispMcdaMethod<T, TResult>` | `IFuzzyMcdaMethod<T, TResult>` |
+
+Steps, validation and execution are implemented once, in the generic types. Both kinds start from
+`new PipelineBuilder<T>()`: `ApplyData` gives a crisp problem, `ApplyFuzzyData` a
+[fuzzy](../fuzzy.md) one. Because the problem type is part of the executor's type, a method only
+accepts the kind of problem it was written for.
+
 ## Steps
 
-A preprocessing step implements `IPreProcessingStep<T>`:
+A preprocessing step implements `IPreProcessingStep<TProblem, T>`. For a crisp problem it is
+`ICrispPreProcessingStep<T>`, which fixes `TProblem` to `McdaProblem<T>`:
 
 ```csharp
-public interface IPreProcessingStep<T> : IPipelineStep<T>
+public interface IPreProcessingStep<TProblem, T> : IPipelineStep<T>
+    where TProblem : IMcdaProblem<T>
     where T : struct, IFloatingPointIeee754<T>
 {
-    Result<McdaProblem<T>> Execute(McdaProblem<T> problem);
+    Result<TProblem> Execute(TProblem problem);
 }
 ```
 
@@ -41,7 +60,8 @@ is internal.
 ## The method
 
 The method is not a step. It is passed to `Execute`, runs once after all the steps, and receives the
-prepared problem. Methods implement `IMcdaMethod<T, TResult>`, and each one comes in its own package
+prepared problem. Methods implement `IMcdaMethod<TProblem, T, TResult>`, usually through
+`ICrispMcdaMethod<T, TResult>` for crisp problems or `IFuzzyMcdaMethod<T, TResult>` for fuzzy ones, and each one comes in its own package
 with its own result type. The interface is public so you can hold and pass methods around, but its
 `Execute` member is internal, so new methods can only come from the library itself.
 

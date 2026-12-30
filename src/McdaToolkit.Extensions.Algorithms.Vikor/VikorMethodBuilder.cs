@@ -31,7 +31,7 @@ public sealed class VikorMethodBuilder<T>
     /// Builds the Vikor method instance.
     /// </summary>
     /// <returns>The Vikor method instance.</returns>
-    public IMcdaMethod<T,VikorMethodResult<T>> Build()
+    public ICrispMcdaMethod<T,VikorMethodResult<T>> Build()
     {
         return new VikorMethod<T>(
             _vikorMethodParameters ?? VikorMethodParameters<T>.Default

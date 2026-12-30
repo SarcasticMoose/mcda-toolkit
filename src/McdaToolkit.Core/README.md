@@ -14,14 +14,14 @@ The pipeline separates **pre-processing** from **computation**. Pre-processing s
 
 | Interface | Count in pipeline | Responsibility |
 |---|---|---|
-| `IPreProcessingStep<T>` | 0 or more | Transforms `McdaProblem<T>` → `Result<McdaProblem<T>>` |
+| `ICrispPreProcessingStep<T>` | 0 or more | Transforms `McdaProblem<T>` → `Result<McdaProblem<T>>` |
 | `ITerminalStep<T>` | exactly 1 | Runs the MCDA method and produces `McdaSolved<T>` |
 
 `ITerminalStep<T>` is always the last step. `PipelineBuilder<T>` enforces that only one method can be registered (it throws `InvalidOperationException` on a second `WithMethod` call).
 
 ### Error propagation
 
-Each pre-processing step returns a `Result<McdaProblem<T>>`. `PipelineExecutor<T>` stops immediately on the first failed result and returns that failure — no subsequent steps run.
+Each pre-processing step returns a `Result<McdaProblem<T>>`. `CrispPipelineExecutor<T>` stops immediately on the first failed result and returns that failure — no subsequent steps run.
 
 
 ## How to build a pipeline
@@ -66,11 +66,11 @@ var problem = new McdaProblem<double>
 
 ```csharp
 // INormalizationStepBuilder<double> — resolved from DI or created manually
-IPreProcessingStep<double> normalizationStep = normalizationStepBuilder
+ICrispPreProcessingStep<double> normalizationStep = normalizationStepBuilder
     .WithMethod(NormalizationMethod.MinMax)
     .Build();
 
-PipelineExecutor<double> executor = new PipelineBuilder<double>()
+CrispPipelineExecutor<double> executor = new PipelineBuilder<double>()
     .AddPreprocessingStep(normalizationStep)
     .WithMethod(new TopsisMethod<double>())
     .Build();
@@ -82,10 +82,10 @@ Pre-processing steps run in the order they are registered. Each step receives th
 
 ## Adding a custom pre-processing step
 
-Implement `IPreProcessingStep<T>`:
+Implement `ICrispPreProcessingStep<T>`:
 
 ```csharp
-public sealed class WeightingStep<T> : IPreProcessingStep<T>
+public sealed class WeightingStep<T> : ICrispPreProcessingStep<T>
     where T : struct, IFloatingPointIeee754<T>
 {
     public Result<McdaProblem<T>> Process(McdaProblem<T> problem)

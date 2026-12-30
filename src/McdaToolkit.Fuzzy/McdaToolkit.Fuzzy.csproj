@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\McdaToolkit.Core\McdaToolkit.Core.csproj" />
     <ProjectReference Include="..\McdaToolkit.Validation\McdaToolkit.Validation.csproj" />
+    <ProjectReference Include="..\McdaToolkit.Pipeline\McdaToolkit.Pipeline.csproj" />
   </ItemGroup>
 
   <ItemGroup>

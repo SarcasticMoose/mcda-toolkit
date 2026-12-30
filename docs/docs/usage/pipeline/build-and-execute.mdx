@@ -5,7 +5,7 @@ description: Validating the input with Build, running methods with Execute, and 
 
 # Build and execute
 
-`Build()` checks the problem once and returns a `PipelineExecutor<T>`. `Execute(method)` runs the steps
+`Build()` checks the problem once and returns a `CrispPipelineExecutor<T>`. `Execute(method)` runs the steps
 and a method on it. Neither throws on invalid input: both return a `Result` from
 [LightResults](https://jscarle.github.io/LightResults/), which you check before using the value.
 

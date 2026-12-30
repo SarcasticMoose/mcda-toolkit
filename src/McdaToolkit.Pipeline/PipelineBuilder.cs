@@ -1,4 +1,6 @@
 using System.Numerics;
+using LightResults;
+using McdaToolkit.Core;
 using McdaToolkit.Core.Builders;
 using McdaToolkit.Validation;
 
@@ -10,11 +12,15 @@ public class PipelineBuilder<T> where T : struct, IFloatingPointIeee754<T>
     private readonly IMcdaInputValidation _validation = new McdaInputValidation();
 
     /// <summary>Sets the decision matrix and criteria, transitioning to the processing configuration phase.</summary>
-    public AppliedDataPipelineBuilder<T> ApplyData(Action<McdaProblemBuilder<T>> configure)
+    public AppliedCrispPipelineBuilder<T> ApplyData(Action<McdaProblemBuilder<T>> configure)
     {
         var builder = new McdaProblemBuilder<T>();
         configure(builder);
         var problem = builder.Build();
-        return new AppliedDataPipelineBuilder<T>(problem, _validation);
+
+        var validation = _validation.Validate(problem.Data?.ToArray(), problem.Criteria?.ToList());
+        return new AppliedCrispPipelineBuilder<T>(validation.IsSuccess()
+            ? Result.Success(problem)
+            : Result.Failure<McdaProblem<T>>(validation.Errors));
     }
 }

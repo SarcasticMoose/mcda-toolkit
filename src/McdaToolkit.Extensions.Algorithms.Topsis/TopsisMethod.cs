@@ -25,7 +25,7 @@ namespace McdaToolkit.Extensions.Algorithms.Topsis;
 /// </list>
 /// </para>
 /// </remarks>
-internal sealed class TopsisMethod<T> : IMcdaMethod<T, TopsisMethodResult<T>>
+internal sealed class TopsisMethod<T> : ICrispMcdaMethod<T, TopsisMethodResult<T>>
     where T : struct, System.Numerics.IFloatingPointIeee754<T>
 {
     public TopsisMethodResult<T> Execute(McdaProblem<T> problem)

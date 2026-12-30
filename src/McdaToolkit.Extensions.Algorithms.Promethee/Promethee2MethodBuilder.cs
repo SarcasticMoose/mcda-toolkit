@@ -51,7 +51,7 @@ public sealed class Promethee2MethodBuilder<T>
     /// Builds the PROMETHEE II method instance.
     /// </summary>
     /// <returns>The PROMETHEE II method instance.</returns>
-    public IMcdaMethod<T, Promethee2MethodResult<T>> Build()
+    public ICrispMcdaMethod<T, Promethee2MethodResult<T>> Build()
     {
         return new Promethee2Method<T>(
             new Promethee2MethodParameters<T>(_defaultPreferenceFunction, new Dictionary<int, PreferenceFunction<T>>(_criterionPreferenceFunctions)));

@@ -10,7 +10,7 @@ import ExtensionPackages from '@site/src/components/ExtensionPackages';
 Each decision method ships as its own NuGet package and implements one interface from `McdaToolkit.Core`:
 
 ```csharp
-public interface IMcdaMethod<TInput, TOutput>
+public interface ICrispMcdaMethod<TInput, TOutput>
     where TInput : struct, IFloatingPointIeee754<TInput>
     where TOutput : IMcdaResult<TInput>
 ```
@@ -19,7 +19,7 @@ public interface IMcdaMethod<TInput, TOutput>
 - `TOutput` is the method's own result type, for example `VikorMethodResult<TInput>` or `TopsisMethodResult<TInput>`.
 
 :::note
-The methods on this page work on IEEE 754 floating-point numbers (`IFloatingPointIeee754<T>`). Fuzzy methods take ratings and weights as triangular fuzzy numbers instead; they implement `IFuzzyMcdaMethod<TInput, TOutput>` and run in the fuzzy pipeline described in [Fuzzy numbers](../../usage/fuzzy.md).
+The methods on this page work on IEEE 754 floating-point numbers (`IFloatingPointIeee754<T>`). Fuzzy methods take ratings and weights as triangular fuzzy numbers instead; they implement `IFuzzyMcdaMethod<TInput, TOutput>` and run in the same pipeline, as described in [Fuzzy numbers](../../usage/fuzzy.md).
 :::
 
 ## How a method runs

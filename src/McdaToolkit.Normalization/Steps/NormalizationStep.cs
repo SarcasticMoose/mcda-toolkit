@@ -10,7 +10,7 @@ namespace McdaToolkit.Normalization.Steps;
 
 internal sealed class NormalizationStep<T>(
     IVectorNormalizer<T> normalizer,
-    ITransformerRegistry<T> transformerRegistry) : IPreProcessingStep<T>
+    ITransformerRegistry<T> transformerRegistry) : ICrispPreProcessingStep<T>
     where T : struct, IFloatingPointIeee754<T>
 {
     private readonly IVectorNormalizer<T> _normalizer = normalizer;

@@ -18,20 +18,20 @@ are to the fuzzy ideal and how far they are from the fuzzy anti-ideal. The metho
 dotnet add package McdaToolkit.Extensions.Algorithms.FuzzyTopsis
 ```
 
-This is the only package you add. It brings in `McdaToolkit.Fuzzy`, which holds the fuzzy pipeline,
+This is the only package you add. It brings in `McdaToolkit.Fuzzy`, which holds the fuzzy problem,
 the triangular fuzzy numbers and the linguistic scales, and that in turn brings in `McdaToolkit`.
 
 ## Usage
 
-Describe the problem with the [fuzzy pipeline](../../usage/fuzzy.md), then create the method with
+Describe the problem with [`ApplyFuzzyData`](../../usage/fuzzy.md), then create the method with
 `FuzzyTopsisMethodBuilder` and run it:
 
 ```csharp
 var ratings = LinguisticScales<double>.SevenLevelRating;
 var weights = LinguisticScales<double>.SevenLevelWeight;
 
-var built = new FuzzyPipelineBuilder<double>()
-    .ApplyData(problem => problem
+var built = new PipelineBuilder<double>()
+    .ApplyFuzzyData(problem => problem
         .WithMatrix(new[,]
         {
             { "Good",        "Very Good", "Fair",      "Medium Good" },
@@ -50,7 +50,7 @@ var fuzzyTopsis = new FuzzyTopsisMethodBuilder<double>().Build();
 var ranking = executor.Execute(fuzzyTopsis);
 ```
 
-The method normalizes the fuzzy matrix itself, so the fuzzy pipeline has no normalization step.
+The method normalizes the fuzzy matrix itself, so a fuzzy problem needs no normalization step.
 
 ## How it works
 
