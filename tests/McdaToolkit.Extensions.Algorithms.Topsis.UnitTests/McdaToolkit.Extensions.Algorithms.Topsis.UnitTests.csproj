@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\McdaToolkit.Extensions.Algorithms.Topsis\McdaToolkit.Extensions.Algorithms.Topsis.csproj" />
+    <ProjectReference Include="..\..\src\McdaToolkit.Normalization\McdaToolkit.Normalization.csproj" />
+    <ProjectReference Include="..\..\src\McdaToolkit.Pipeline\McdaToolkit.Pipeline.csproj" />
+  </ItemGroup>
+</Project>
