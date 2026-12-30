@@ -1,0 +1,82 @@
+# TOPSIS (Technique for Order of Preference by Similarity to Ideal Solution)
+
+TOPSIS is a multi-criteria decision-making method based on the idea that the best alternative should have the **shortest distance from the positive ideal solution** and the **longest distance from the negative ideal solution**.
+
+## Instalation
+
+To use the TOPSIS method, you need to install the `McdaToolkit.Extensions.Algorithms.Topsis` package:
+
+```bash
+dotnet add package McdaToolkit.Extensions.Algorithms.Topsis
+```
+
+## Usage
+
+To use the TOPSIS method, create an instance of `TopsisMethod` via the `TopsisMethodBuilder`.
+
+```csharp
+var topsis = new TopsisMethodBuilder<double>()
+    .Build();
+```
+
+Evaluate alternatives using the `Execute` method of the executor:
+
+```csharp
+/// with previously created executor
+var ranking = executor.Execute(topsis);
+```
+
+:::note
+TOPSIS works on the matrix produced by the pipeline. Add a normalization step (vector normalization is the classic choice) so that criteria are comparable and cost criteria are transformed into benefit criteria before the method runs.
+:::
+
+## Core idea
+
+### Evaluation process
+
+#### 1. Weighted normalized matrix
+Each normalized value is multiplied by the weight of its criterion:
+
+`vᵢⱼ = wⱼ · rᵢⱼ`
+
+#### 2. Ideal solutions
+For every criterion the best and the worst weighted values are selected:
+
+- **A⁺ (positive ideal)** – the maximum value of each criterion
+- **A⁻ (negative ideal)** – the minimum value of each criterion
+
+#### 3. Distances
+For each alternative the Euclidean distance to both ideal solutions is calculated:
+
+- **D⁺** – distance to the positive ideal solution
+- **D⁻** – distance to the negative ideal solution
+
+#### 4. Closeness coefficient
+
+`Cᵢ = D⁻ᵢ / (D⁺ᵢ + D⁻ᵢ)`
+
+`Cᵢ ∈ [0, 1]`. Alternatives are ranked by descending values of **C**: higher values are better.
+
+### Result representation
+
+TOPSIS produces a dedicated result type:
+
+`TopsisMethodResult<TValue>`
+
+which contains:
+- `Alternatives` – values computed for each alternative, in input order:
+  - `DistanceToIdeal` (D⁺),
+  - `DistanceToAntiIdeal` (D⁻),
+  - `Score` (closeness coefficient C),
+- `BestAlternativeIndex` – 1-based index of the alternative with the highest score (the first one if several are tied).
+
+## TOPSIS parameters
+
+The method has no parameters. Normalization is configured in the pipeline.
+
+## Numerical stability
+
+The implementation is designed to give finite, scale-independent results for any finite input:
+
+- **Distances without overflow or underflow.** D⁺ and D⁻ are computed with a scaled sum of squares (as in BLAS `nrm2`): every difference is divided by the largest absolute difference before squaring, and the result is rescaled at the end. Squaring very large or very small values never produces `Infinity` or flushes to `0`, which matters especially for `float` or unnormalized data.
+- **No `NaN` for identical alternatives.** If D⁺ = D⁻ = 0 (all alternatives identical), the closeness coefficient is defined as `0.5` instead of `0 / 0`.

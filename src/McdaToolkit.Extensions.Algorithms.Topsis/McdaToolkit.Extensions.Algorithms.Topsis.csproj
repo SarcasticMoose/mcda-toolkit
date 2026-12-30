@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\McdaToolkit.Core\McdaToolkit.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <Description>TOPSIS (Technique for Order of Preference by Similarity to Ideal Solution) method implementation for the MCDA Toolkit. Ranks alternatives by their relative closeness to the positive ideal and distance from the negative ideal solution.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="McdaToolkit.Extensions.Algorithms.Topsis.UnitTests" />
+  </ItemGroup>
+
+</Project>
