@@ -59,6 +59,28 @@ public class TopsisTests
     }
 
     [Fact]
+    public void Execute_ReturnsFirstAlternative_WhenScoresAreTiedUpToRounding()
+    {
+        // In exact arithmetic 0.54² + 0.72² = 0.9², so D+ = D− for both alternatives and both scores are 1/2.
+        // In double the second score is 5.6e-17 higher; that noise must not decide the best alternative.
+        var problem = new McdaProblemBuilder<double>()
+            .WithMatrix(new[,]
+            {
+                { 0.9, 0.0, 0.0 },
+                { 0.0, 0.54, 0.9 * 0.8 },
+            })
+            .AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(1.0))
+            .AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(1.0))
+            .AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(1.0))
+            .Build();
+
+        var result = new TopsisMethod<double>().Execute(problem);
+
+        Assert.True(result.Alternatives.Last().Score > result.Alternatives.First().Score);
+        Assert.Equal(1, result.BestAlternativeIndex);
+    }
+
+    [Fact]
     public void Execute_WorksForFloat()
     {
         var problem = new McdaProblemBuilder<float>()
