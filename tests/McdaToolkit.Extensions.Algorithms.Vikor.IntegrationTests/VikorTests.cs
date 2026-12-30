@@ -74,9 +74,9 @@ public class VikorTests
             .WithParameters(parameters => parameters.WithV(0.5))
             .Build();
 
-        if (!pipelineExecutor.IsSuccess(out var executor)) ;
-        var result = executor!.Execute(vikor);
-        if (!result.IsSuccess(out var solved));
+        Assert.True(pipelineExecutor.IsSuccess(out var executor));
+        var result = executor.Execute(vikor);
+        Assert.True(result.IsSuccess(out var solved));
 
         Assert.Equal(0.25, solved.Solution.DQ);
         Assert.Null(solved.Solution.BestAlternativeIndex);
