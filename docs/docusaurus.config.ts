@@ -21,6 +21,9 @@ export default async function createConfig(): Promise<Config> {
   return {
     markdown: {
       mermaid: true,
+      hooks: {
+        onBrokenMarkdownLinks: 'warn',
+      },
     },
     title: 'Mcda Toolkit',
     tagline: 'McdaToolkit',
@@ -30,7 +33,6 @@ export default async function createConfig(): Promise<Config> {
     projectName: 'McdaToolkit',
 
     onBrokenLinks: 'warn',
-    onBrokenMarkdownLinks: 'warn',
 
     i18n: {
       defaultLocale: 'en',
