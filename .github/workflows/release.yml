@@ -54,7 +54,8 @@ jobs:
 
       - name: Build and test
         run: |
-          dotnet build -c Release
+          dotnet restore
+          dotnet build -c Release --no-restore
           dotnet test -c Release --no-build
 
       - name: Update changelog, commit and tag
@@ -98,9 +99,13 @@ jobs:
             8.0.x
             10.0.x
 
+      # Restore without -c/-p: (see release-candidate.yml), then pack without its own restore.
+      - name: Restore
+        run: dotnet restore
+
       - name: Pack
         run: >
-          dotnet pack -c Release
+          dotnet pack -c Release --no-restore
           -p:ReleaseVersion=${VERSION#v}
           -o artifacts
 
