@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- Compiles against Core and Fuzzy, but the package depends on McdaToolkit.Fuzzy, which ships the Fuzzy DLL
+         and depends on McdaToolkit, which ships the Core DLL. -->
+    <ProjectReference Include="..\McdaToolkit.Core\McdaToolkit.Core.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\McdaToolkit.Fuzzy\McdaToolkit.Fuzzy.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\..\pack\fuzzy\McdaToolkit.Fuzzy.Pack.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <Description>Fuzzy TOPSIS method implementation for the MCDA Toolkit (Chen, 2000). Ranks alternatives rated with triangular fuzzy numbers by their closeness to the fuzzy positive ideal and distance from the fuzzy negative ideal solution.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="McdaToolkit.Extensions.Algorithms.FuzzyTopsis.UnitTests" />
+  </ItemGroup>
+
+</Project>
