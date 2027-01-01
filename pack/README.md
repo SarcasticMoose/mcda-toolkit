@@ -16,7 +16,7 @@ Decision methods are provided as separate NuGet packages:
 McdaToolkit.Extensions.*
 ```
 
-Install only the extensions you need for your use case.
+Install only the extensions you need for your use case. Fuzzy methods also bring in `McdaToolkit.Fuzzy`, the fuzzy counterpart of this package.
 
 Example:
 ```bash
@@ -37,7 +37,7 @@ using McdaToolkit.Extensions.Algorithms.Vikor;
 string[] laptops = ["Laptop A", "Laptop B", "Laptop C"];
 
 var built = new PipelineBuilder<double>()
-    .ApplyData(problem =>
+    .ApplyCrispData(problem =>
     {
         // One row per alternative, one column per criterion.
         problem.WithMatrix(new double[,]

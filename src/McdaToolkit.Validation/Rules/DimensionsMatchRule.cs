@@ -5,10 +5,10 @@ using McdaToolkit.Validation.Errors;
 
 namespace McdaToolkit.Validation.Rules;
 
-internal sealed class DimensionsMatchRule<T> : IValidationRule<ValidMcdaInput<T>>
+internal sealed class DimensionsMatchRule<T> : IValidationRule<ValidCrispInput<T>>
     where T : struct, IFloatingPointIeee754<T>
 {
-    public IResult IsValid(ValidMcdaInput<T> context)
+    public Result IsValid(ValidCrispInput<T> context)
     {
         var cols = context.Matrix.GetLength(1);
         return cols == context.Criteria.Length

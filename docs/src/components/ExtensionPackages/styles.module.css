@@ -57,3 +57,77 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── Bundle markers ── */
+
+.idCell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.descCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bundleTag {
+  padding: 0 6px;
+  border: 1px solid rgba(37, 194, 160, 0.4);
+  border-radius: 999px;
+  background: rgba(37, 194, 160, 0.1);
+  color: var(--accent-teal-light);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.meta:empty {
+  display: none;
+}
+
+.metaGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.metaLabel {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.7rem;
+}
+
+.chip {
+  padding: 0 6px;
+  border: 1px solid rgba(37, 194, 160, 0.3);
+  border-radius: 5px;
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.68rem;
+  line-height: 1.6;
+}
+
+/* DLLs inside a bundle: not packages of their own, so drawn dashed */
+.chipInner {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.arrow {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.7rem;
+}

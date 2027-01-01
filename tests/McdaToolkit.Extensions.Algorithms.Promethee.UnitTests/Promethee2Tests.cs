@@ -24,7 +24,7 @@ public class Promethee2Tests
         Action<PreferenceFunctionBuilder<double>>? defaultFunction = null,
         params (int Index, Action<PreferenceFunctionBuilder<double>> Configure)[] overrides)
     {
-        var builder = new McdaProblemBuilder<double>().WithMatrix(matrix);
+        var builder = new CrispMcdaProblemBuilder<double>().WithMatrix(matrix);
         foreach (var weight in weights)
         {
             builder.AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(weight));
@@ -141,7 +141,7 @@ public class Promethee2Tests
     [Fact]
     public void Execute_WorksForFloat()
     {
-        var problem = new McdaProblemBuilder<float>()
+        var problem = new CrispMcdaProblemBuilder<float>()
             .WithMatrix(new[,] { { 0.2f, 0.9f }, { 0.6f, 0.1f }, { 0.4f, 0.4f } })
             .AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(0.5f))
             .AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(0.5f))

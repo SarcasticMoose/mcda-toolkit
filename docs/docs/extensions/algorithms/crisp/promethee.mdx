@@ -1,0 +1,95 @@
+---
+package: McdaToolkit.Extensions.Algorithms.Promethee
+package_description: The PROMETHEE II method.
+---
+
+# PROMETHEE II
+
+PROMETHEE II (Preference Ranking Organization METHod for Enrichment of Evaluations) compares alternatives in pairs on every criterion. A preference function turns each difference into a degree of preference, and the weighted preferences add up to a net flow that gives a complete ranking [[1]](#references).
+
+## Installation
+
+```bash
+dotnet add package McdaToolkit.Extensions.Algorithms.Promethee
+```
+
+## Usage
+
+Create the method with `Promethee2MethodBuilder`:
+
+```csharp
+var promethee = new Promethee2MethodBuilder<double>()
+    .WithPreferenceFunction(f => f.VShape(0.3))          // default for every criterion
+    .WithPreferenceFunction(1, f => f.Linear(0.05, 0.4)) // second criterion (0-based index)
+    .Build();
+```
+
+Then run it with an executor:
+
+```csharp
+var ranking = executor.Execute(promethee);
+```
+
+Without `WithPreferenceFunction`, every criterion uses the usual preference function.
+
+Thresholds are in the units of the **normalized** matrix, for example between 0 and 1 after `MinMax`.
+
+## How it works
+
+1. For every pair of alternatives (a, b) and every criterion j, the difference is `dⱼ(a, b) = gⱼ(a) − gⱼ(b)`.
+2. The preference function of the criterion maps it to a degree `Pⱼ(a, b) = Fⱼ(dⱼ(a, b))` between 0 and 1. For `d ≤ 0` it is always 0.
+3. The weighted degrees add up to the preference index `π(a, b) = Σⱼ wⱼ · Pⱼ(a, b)`.
+4. With n alternatives, the flows of each alternative are [[2]](#references):
+
+   - positive (leaving) flow `φ⁺(a) = Σ_b π(a, b) / (n − 1)`: how strongly a outranks the others,
+   - negative (entering) flow `φ⁻(a) = Σ_b π(b, a) / (n − 1)`: how strongly a is outranked,
+   - net flow `φ(a) = φ⁺(a) − φ⁻(a)`.
+
+The net flow lies in [−1, 1], and the net flows of all alternatives add up to 0. Alternatives are ranked by descending φ, so higher is better.
+
+### Result
+
+`Execute` returns a `Promethee2MethodResult<TValue>` with:
+
+- `Alternatives`: `PositiveFlow` (φ⁺), `NegativeFlow` (φ⁻) and `NetFlow` (φ) for each alternative, in input order
+- `BestAlternativeIndex`: 1-based index of the alternative with the highest net flow; if several are tied, the first of them
+
+For the laptops from [First ranking](../../../get-started/first-ranking.mdx), with `MinMax` normalization and the default preference function:
+
+|  | φ⁺ | φ⁻ | φ |
+| --- | :---: | :---: | :---: |
+| Laptop A | 0.100 | 0.900 | −0.800 |
+| Laptop B | 0.550 | 0.450 | 0.100 |
+| Laptop C | 0.850 | 0.150 | **0.700** |
+
+`BestAlternativeIndex` is `3`, Laptop C.
+
+:::caution
+PROMETHEE II requires at least 2 alternatives. Executing it with fewer throws an `ArgumentException`. So does a preference function set for a criterion index outside `0` to `criteria count − 1`.
+:::
+
+## Preference functions
+
+The six types are the generalized criteria of Brans and Vincke [[1]](#references).
+
+| Builder method | Type | P(d) for d &gt; 0 | Parameters |
+| --- | --- | --- | --- |
+| `Usual()` | I – usual | `1` | – |
+| `UShape(q)` | II – quasi-criterion | `0` if d ≤ q, else `1` | q ≥ 0 |
+| `VShape(p)` | III – linear preference | `d / p` if d ≤ p, else `1` | p &gt; 0 |
+| `Level(q, p)` | IV – level | `0` if d ≤ q, `1/2` if d ≤ p, else `1` | 0 ≤ q &lt; p |
+| `Linear(q, p)` | V – linear with indifference | `0` if d ≤ q, `(d − q) / (p − q)` if d ≤ p, else `1` | 0 ≤ q &lt; p |
+| `Gaussian(s)` | VI – Gaussian | `1 − exp(−d² / (2s²))` | s &gt; 0 |
+
+- **q**, the indifference threshold: the largest difference that still counts as no difference.
+- **p**, the preference threshold: the smallest difference that counts as a full preference.
+- **s**: the inflection point of the Gaussian curve, usually between q and p.
+
+Invalid thresholds (negative, zero where a positive value is required, `NaN`, infinite, or q ≥ p) throw an `ArgumentOutOfRangeException` when `WithPreferenceFunction` is called.
+
+## References
+
+1. Brans, J. P., & Vincke, Ph. (1985). Note—A preference ranking organisation method: (The PROMETHEE method for multiple
+   criteria decision-making). *Management Science, 31*(6), 647–656. https://doi.org/10.1287/mnsc.31.6.647
+2. Brans, J. P., Vincke, Ph., & Mareschal, B. (1986). How to select and how to rank projects: The PROMETHEE method.
+   *European Journal of Operational Research, 24*(2), 228–238. https://doi.org/10.1016/0377-2217(86)90044-5

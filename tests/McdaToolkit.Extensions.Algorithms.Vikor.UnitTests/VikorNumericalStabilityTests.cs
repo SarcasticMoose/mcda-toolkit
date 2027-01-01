@@ -8,7 +8,7 @@ public class VikorNumericalStabilityTests
 {
     private static VikorMethodResult<double> Execute(double[,] matrix, double[] weights, double v = 0.5)
     {
-        var builder = new McdaProblemBuilder<double>().WithMatrix(matrix);
+        var builder = new CrispMcdaProblemBuilder<double>().WithMatrix(matrix);
         foreach (var weight in weights)
         {
             builder.AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(weight));
@@ -151,7 +151,7 @@ public class VikorNumericalStabilityTests
     [Fact]
     public void Execute_WorksForFloat_WithConstantCriterion()
     {
-        var problem = new McdaProblemBuilder<float>()
+        var problem = new CrispMcdaProblemBuilder<float>()
             .WithMatrix(new[,] { { 1f, 5f }, { 2f, 5f }, { 3f, 5f } })
             .AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(0.5f))
             .AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(0.5f))

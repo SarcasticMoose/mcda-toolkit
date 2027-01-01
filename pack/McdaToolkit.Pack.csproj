@@ -5,6 +5,8 @@
     <PackageId>McdaToolkit</PackageId>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <IncludeReferencedProjects>false</IncludeReferencedProjects>
+    <!-- fuzzy/ holds the McdaToolkit.Fuzzy pack project; keep its files out of this one. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);fuzzy/**</DefaultItemExcludes>
     <Description>A flexible .NET library for Multi-Criteria Decision Analysis (MCDA). Provides a pipeline-based architecture for structuring, evaluating, and solving decision-making problems with multiple conflicting criteria using pluggable MCDA methods and extensions.</Description>
   </PropertyGroup>
 

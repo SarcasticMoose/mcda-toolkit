@@ -12,7 +12,11 @@ where T : struct, IFloatingPointIeee754<T>
     {
         V = v;
     }
-    
+
+    /// <summary>
+    /// Gets the default parameters, with v = 0.5 (consensus: the majority of criteria and the individual regret
+    /// weigh equally). Used when no parameters are configured.
+    /// </summary>
     public static VikorMethodParameters<T> Default => Create(T.One / (T.One + T.One));
 
     /// <summary>

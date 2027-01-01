@@ -9,13 +9,13 @@ namespace McdaToolkit.Normalization.UnitTests.Pipelines;
 
 public class NormalizationStepTests
 {
-    private static McdaProblem<double> BuildProblem(double[,] values, params CriterionType[] types)
+    private static CrispMcdaProblem<double> BuildProblem(double[,] values, params CriterionType[] types)
     {
         var matrix = Matrix<double>.Build.DenseOfArray(values);
         var criteria = types
-            .Select(t => new CriteriaBuilder<double>().WithType(t).Build())
+            .Select(t => new CrispCriterionBuilder<double>().WithType(t).Build())
             .ToArray();
-        return McdaProblem<double>.Create(matrix,criteria);
+        return CrispMcdaProblem<double>.Create(matrix,criteria);
     }
 
     [Fact]

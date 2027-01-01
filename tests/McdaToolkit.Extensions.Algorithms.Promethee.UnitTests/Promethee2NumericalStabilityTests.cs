@@ -15,7 +15,7 @@ public class Promethee2NumericalStabilityTests
 
     private static Promethee2MethodResult<float> Execute(float[,] matrix, Action<PreferenceFunctionBuilder<float>> function)
     {
-        var builder = new McdaProblemBuilder<float>().WithMatrix(matrix);
+        var builder = new CrispMcdaProblemBuilder<float>().WithMatrix(matrix);
         for (int j = 0; j < matrix.GetLength(1); j++)
         {
             builder.AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(1f / matrix.GetLength(1)));

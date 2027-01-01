@@ -1,115 +1,61 @@
-# McdaToolkit
+# McdaToolkit.Core
 
-Core library of [MCDA Toolkit](https://github.com/SarcasticMoose/mcda-toolkit). Contains the domain model, pipeline infrastructure, and the base class for MCDA methods.
+Core library of [MCDA Toolkit](https://github.com/SarcasticMoose/mcda-toolkit). Holds the domain model shared by the
+pipeline and the methods: decision problems, criteria, the method and result contracts, and numerical helpers.
+It is not published on its own; the `McdaToolkit` package ships it.
 
 ---
 
-## Why a pipeline?
+## Decision problems
 
-MCDA methods share a common structure: they receive a decision matrix, pre-process it (normalisation, transformation, weighting), and produce a ranking. Without a pipeline these concerns leak into each method implementation, making them hard to compose or reason about.
+A decision problem is a matrix (rows are alternatives, columns are criteria) paired with one criterion definition per
+column. Every kind of problem implements the marker `IMcdaProblem<T>`, so the pipeline can run any of them:
 
-The pipeline separates **pre-processing** from **computation**. Pre-processing steps are reusable, independently testable building blocks. The method itself stays pure: it receives an already-prepared `McdaProblem<T>` and returns a `Ranking<T>`.
+| Kind | Problem | Criterion | Builders |
+|---|---|---|---|
+| Crisp | `CrispMcdaProblem<T>` | `CrispCriterionDefinition<T>` | `CrispMcdaProblemBuilder<T>`, `CrispCriterionBuilder<T>` |
+| Fuzzy | `FuzzyMcdaProblem<T>` | `FuzzyCriterionDefinition<T>` | `FuzzyMcdaProblemBuilder<T>`, `FuzzyCriterionBuilder<T>` |
 
-### Step types
+The fuzzy types live in `McdaToolkit.Fuzzy`. `CriterionType` (benefit or cost) is shared by both.
 
-| Interface | Count in pipeline | Responsibility |
-|---|---|---|
-| `IPreProcessingStep<T>` | 0 or more | Transforms `McdaProblem<T>` → `Result<McdaProblem<T>>` |
-| `ITerminalStep<T>` | exactly 1 | Runs the MCDA method and produces `McdaSolved<T>` |
-
-`ITerminalStep<T>` is always the last step. `PipelineBuilder<T>` enforces that only one method can be registered (it throws `InvalidOperationException` on a second `WithMethod` call).
-
-### Error propagation
-
-Each pre-processing step returns a `Result<McdaProblem<T>>`. `PipelineExecutor<T>` stops immediately on the first failed result and returns that failure — no subsequent steps run.
-
-
-## How to build a pipeline
-
-### 1. Define criteria
+Problems are not created directly: the builders are handed to you by the pipeline, which validates the result.
 
 ```csharp
-var criteria = new[]
-{
-    new CriteriaBuilder<double>()
-        .WithName("Cost")
-        .WithType(CriterionType.Cost)
-        .WithWeight(0.4)
-        .Build(),
-
-    new CriteriaBuilder<double>()
-        .WithName("Quality")
-        .WithType(CriterionType.Benefit)
-        .WithWeight(0.6)
-        .Build(),
-};
-```
-
-### 2. Create an McdaProblem
-
-```csharp
-var matrix = Matrix<double>.Build.DenseOfArray(new[,]
-{
-    { 8.0, 7.0 },
-    { 5.0, 9.0 },
-    { 6.0, 6.0 },
-});
-
-var problem = new McdaProblem<double>
-{
-    Data = matrix,
-    Criteria = criteria,
-};
-```
-
-### 3. Assemble and execute the pipeline
-
-```csharp
-// INormalizationStepBuilder<double> — resolved from DI or created manually
-IPreProcessingStep<double> normalizationStep = normalizationStepBuilder
-    .WithMethod(NormalizationMethod.MinMax)
-    .Build();
-
-PipelineExecutor<double> executor = new PipelineBuilder<double>()
-    .AddPreprocessingStep(normalizationStep)
-    .WithMethod(new TopsisMethod<double>())
-    .Build();
-
-Result<McdaSolved<double>> result = executor.Execute(problem);
-```
-
-Pre-processing steps run in the order they are registered. Each step receives the output of the previous one.
-
-## Adding a custom pre-processing step
-
-Implement `IPreProcessingStep<T>`:
-
-```csharp
-public sealed class WeightingStep<T> : IPreProcessingStep<T>
-    where T : struct, IFloatingPointIeee754<T>
-{
-    public Result<McdaProblem<T>> Process(McdaProblem<T> problem)
-    {
-        var rows = problem.Data.RowCount;
-        var cols = problem.Data.ColumnCount;
-        var weighted = Matrix<T>.Build.Dense(rows, cols);
-
-        for (int j = 0; j < cols; j++)
+var built = new PipelineBuilder<double>()
+    .ApplyCrispData(problem => problem
+        .WithMatrix(new[,]
         {
-            var weight = problem.Criteria[j].Weight;
-            weighted.SetColumn(j, problem.Data.Column(j).Multiply(weight));
-        }
-
-        return Result.Success(problem with { Data = weighted });
-    }
-}
-```
-
-Then register it with `AddPreprocessingStep`:
-
-```csharp
-new PipelineBuilder<double>()
-    .AddPreprocessingStep(new WeightingStep<double>())
-    .WithMethod(new TopsisMethod<double>())
+            { 8.0, 7.0 },
+            { 5.0, 9.0 },
+            { 6.0, 6.0 },
+        })
+        .AddCriterion(c => c.WithName("Cost").WithType(CriterionType.Cost).WithWeight(0.4))
+        .AddCriterion(c => c.WithName("Quality").WithType(CriterionType.Benefit).WithWeight(0.6)))
+    .ApplyNormalizationStep(n => n.WithMethod(NormalizationMethod.MinMax))
     .Build();
+
+if (!built.IsSuccess(out var executor))
+    return;
+
+var result = executor.Execute(new TopsisMethodBuilder<double>().Build());
 ```
+
+## Methods
+
+A method implements `IMcdaMethod<TProblem, T, TResult>` and only accepts the kind of problem it was written for:
+
+| Contract | Problem |
+|---|---|
+| `IMcdaMethod<TProblem, T, TResult>` | any `IMcdaProblem<T>` |
+| `ICrispMcdaMethod<T, TResult>` | `CrispMcdaProblem<T>` |
+| `IFuzzyMcdaMethod<T, TResult>` | `FuzzyMcdaProblem<T>` |
+
+The interfaces are public so methods can be held and passed around, but their `Execute` member is internal: methods
+come from the library's method packages, each with its own builder and result type. Every result implements
+`IMcdaResult<T>`, and the pipeline wraps it in `McdaSolved<T, TResult>`.
+
+## Numerics
+
+`Numerics` holds internal helpers the method packages share to stay numerically stable: `CompensatedSum<T>`
+(Neumaier compensated summation) and `FloatingPoint<T>` (comparisons that treat values equal up to rounding errors as
+ties, and accurate elementary functions).

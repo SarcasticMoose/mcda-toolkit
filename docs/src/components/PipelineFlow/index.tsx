@@ -10,7 +10,7 @@ type Step = {
 const steps: Step[] = [
   {
     title: 'Describe the problem',
-    api: '.ApplyData(problem => …)',
+    api: '.ApplyCrispData(problem => …)',
     text: 'A matrix with one row per alternative, and one criterion per column: name, benefit or cost, weight.',
   },
   {

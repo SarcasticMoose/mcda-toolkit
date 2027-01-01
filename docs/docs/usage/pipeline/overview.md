@@ -7,7 +7,7 @@ description: The five steps every ranking goes through, on one worked example.
 
 Every ranking goes through the same five steps, in this order:
 
-1. **Describe the problem** with `ApplyData`: the matrix and the criteria. See [Describing the problem](./problem.mdx).
+1. **Describe the problem** with `ApplyCrispData`: the matrix and the criteria. See [Describing the problem](./problem.mdx).
 2. **Add preprocessing steps**, such as `ApplyNormalizationStep`. See [Normalization](../normalization.md).
 3. **Build**: `Build()` validates the input and gives you an executor. See [Build and execute](./build-and-execute.mdx).
 4. **Run a method** with `executor.Execute(method)`.
@@ -21,7 +21,7 @@ This page follows one example through all five. It's the program from
 ```csharp
 var built = new PipelineBuilder<double>()
     // 1. Describe the problem
-    .ApplyData(problem =>
+    .ApplyCrispData(problem =>
     {
         problem.WithMatrix(new double[,]
         {

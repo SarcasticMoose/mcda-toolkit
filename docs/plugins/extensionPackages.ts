@@ -9,6 +9,7 @@ import type { LoadedContent } from '@docusaurus/plugin-content-docs';
  *   ---
  *   package: McdaToolkit.Extensions.Algorithms.Vikor
  *   package_description: The VIKOR method.
+ *   package_bundle: McdaToolkit.Fuzzy   # optional: the bundle package the method depends on (default McdaToolkit)
  *   ---
  *
  * Read on the client with usePluginData('extension-packages') (see
@@ -18,6 +19,8 @@ export type ExtensionPackage = {
   id: string;
   description: string;
   permalink: string;
+  /** Bundle package the method package depends on, e.g. McdaToolkit or McdaToolkit.Fuzzy. */
+  bundle: string;
 };
 
 export default function extensionPackagesPlugin(_context: LoadContext): Plugin {
@@ -33,6 +36,7 @@ export default function extensionPackagesPlugin(_context: LoadContext): Plugin {
           id: doc.frontMatter.package as string,
           description: String(doc.frontMatter.package_description ?? ''),
           permalink: doc.permalink,
+          bundle: String(doc.frontMatter.package_bundle ?? 'McdaToolkit'),
         }))
         .sort((a, b) => a.id.localeCompare(b.id));
 

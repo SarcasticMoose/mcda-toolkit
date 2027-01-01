@@ -52,7 +52,7 @@ public sealed class NormalizationStepBuilder<T> where T : struct, IFloatingPoint
     /// <summary>
     /// Builds the normalization step using the specified or default normalization method.
     /// </summary>
-    internal IPreProcessingStep<T> Build()
+    internal ICrispPreProcessingStep<T> Build()
     {
         var vectorNormalizer = _normalizationMethod is not null ? _resolver.Resolve(_normalizationMethod.Value) : _resolver.Resolve(NormalizationMethod.MinMax);
         return new NormalizationStep<T>(vectorNormalizer, _transformerRegistry);

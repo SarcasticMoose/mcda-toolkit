@@ -14,7 +14,7 @@ var matrix = new[,]
     { 4, 8, 7, 30, 1.5, 29000 },
 };
 var pipelineExecutor = new PipelineBuilder<double>()
-    .ApplyData(problem =>
+    .ApplyCrispData(problem =>
     {
         problem.WithMatrix(matrix);
         problem.AddCriterion(c =>

@@ -10,11 +10,11 @@ namespace McdaToolkit.Normalization.UnitTests.Pipelines;
 
 public class NormalizationStepBuilderTests
 {
-    private static McdaProblem<double> SingleBenefitProblem(params double[] values)
+    private static CrispMcdaProblem<double> SingleBenefitProblem(params double[] values)
     {
         var matrix = Matrix<double>.Build.DenseOfColumnArrays(values);
-        var criteria = new[] { new CriteriaBuilder<double>().WithType(CriterionType.Benefit).Build() };
-        return McdaProblem<double>.Create(matrix,criteria);
+        var criteria = new[] { new CrispCriterionBuilder<double>().WithType(CriterionType.Benefit).Build() };
+        return CrispMcdaProblem<double>.Create(matrix,criteria);
     }
 
     [Fact]

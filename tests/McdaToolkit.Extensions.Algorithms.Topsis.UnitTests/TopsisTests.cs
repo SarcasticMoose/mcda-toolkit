@@ -17,7 +17,7 @@ public class TopsisTests
             { 0.396059, 0.601317, 0.506502, 0.000000, 0.756650, 0.558219 },
         };
 
-        var problem = new McdaProblemBuilder<double>()
+        var problem = new CrispMcdaProblemBuilder<double>()
             .WithMatrix(matrix)
             .AddCriterion(c => c.WithName("Weight 1").WithType(CriterionType.Benefit).WithWeight(0.1))
             .AddCriterion(c => c.WithName("Weight 2").WithType(CriterionType.Benefit).WithWeight(0.2))
@@ -42,7 +42,7 @@ public class TopsisTests
     [Fact]
     public void Execute_ReturnsFirstAlternative_WhenScoresAreTied()
     {
-        var problem = new McdaProblemBuilder<double>()
+        var problem = new CrispMcdaProblemBuilder<double>()
             .WithMatrix(new[,]
             {
                 { 1.0, 0.0 },
@@ -63,7 +63,7 @@ public class TopsisTests
     {
         // In exact arithmetic 0.54² + 0.72² = 0.9², so D+ = D− for both alternatives and both scores are 1/2.
         // In double the second score is 5.6e-17 higher; that noise must not decide the best alternative.
-        var problem = new McdaProblemBuilder<double>()
+        var problem = new CrispMcdaProblemBuilder<double>()
             .WithMatrix(new[,]
             {
                 { 0.9, 0.0, 0.0 },
@@ -83,7 +83,7 @@ public class TopsisTests
     [Fact]
     public void Execute_WorksForFloat()
     {
-        var problem = new McdaProblemBuilder<float>()
+        var problem = new CrispMcdaProblemBuilder<float>()
             .WithMatrix(new[,]
             {
                 { 1f, 1f },
@@ -108,7 +108,7 @@ public class TopsisTests
     public void Execute_DoesNotOverflowOrUnderflow_ForExtremeMagnitudes(float scale)
     {
         // Squaring differences of this magnitude overflows (1e40) or underflows (1e-50) in float.
-        var problem = new McdaProblemBuilder<float>()
+        var problem = new CrispMcdaProblemBuilder<float>()
             .WithMatrix(new[,]
             {
                 { 3f * scale, 1f * scale },
@@ -128,7 +128,7 @@ public class TopsisTests
             Assert.True(float.IsFinite(a.DistanceToAntiIdeal));
             Assert.True(float.IsFinite(a.Score));
         });
-        var unscaled = new TopsisMethod<float>().Execute(new McdaProblemBuilder<float>()
+        var unscaled = new TopsisMethod<float>().Execute(new CrispMcdaProblemBuilder<float>()
             .WithMatrix(new[,] { { 3f, 1f }, { 1f, 2f }, { 2f, 3f } })
             .AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(1f))
             .AddCriterion(c => c.WithType(CriterionType.Benefit).WithWeight(1f))
@@ -144,7 +144,7 @@ public class TopsisTests
     public void Execute_ReturnsNeutralScore_WhenAllAlternativesAreIdentical()
     {
         // D+ = D- = 0 for every alternative; naive formula gives 0/0 = NaN.
-        var problem = new McdaProblemBuilder<double>()
+        var problem = new CrispMcdaProblemBuilder<double>()
             .WithMatrix(new[,]
             {
                 { 0.5, 0.5 },

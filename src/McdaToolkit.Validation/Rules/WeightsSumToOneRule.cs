@@ -6,10 +6,10 @@ using McdaToolkit.Validation.Errors;
 
 namespace McdaToolkit.Validation.Rules;
 
-internal sealed class WeightsSumToOneRule<T> : IValidationRule<ValidMcdaInput<T>>
+internal sealed class WeightsSumToOneRule<T> : IValidationRule<ValidCrispInput<T>>
     where T : struct, IFloatingPointIeee754<T>
 {
-    public IResult IsValid(ValidMcdaInput<T> context)
+    public Result IsValid(ValidCrispInput<T> context)
     {
         var sum = context.Criteria.Aggregate(T.Zero, (acc, c) => acc + c.Weight);
         return double.CreateChecked(sum).AlmostEqual(1)

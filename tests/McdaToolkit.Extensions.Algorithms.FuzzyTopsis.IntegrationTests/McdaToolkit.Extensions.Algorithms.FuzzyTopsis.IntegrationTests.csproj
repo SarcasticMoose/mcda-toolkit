@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\McdaToolkit.Extensions.Algorithms.FuzzyTopsis\McdaToolkit.Extensions.Algorithms.FuzzyTopsis.csproj" />
+    <ProjectReference Include="..\..\src\McdaToolkit.Core\McdaToolkit.Core.csproj" />
+    <ProjectReference Include="..\..\src\McdaToolkit.Fuzzy\McdaToolkit.Fuzzy.csproj" />
+    <ProjectReference Include="..\..\src\McdaToolkit.Extensions.Algorithms.Topsis\McdaToolkit.Extensions.Algorithms.Topsis.csproj" />
+    <ProjectReference Include="..\..\src\McdaToolkit.Normalization\McdaToolkit.Normalization.csproj" />
+  </ItemGroup>
+</Project>

@@ -16,7 +16,7 @@ public sealed class TopsisMethodBuilder<T>
     /// Builds the TOPSIS method instance.
     /// </summary>
     /// <returns>The TOPSIS method instance.</returns>
-    public IMcdaMethod<T, TopsisMethodResult<T>> Build()
+    public ICrispMcdaMethod<T, TopsisMethodResult<T>> Build()
     {
         return new TopsisMethod<T>();
     }

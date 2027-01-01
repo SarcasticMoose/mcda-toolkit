@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\McdaToolkit.Fuzzy\McdaToolkit.Fuzzy.csproj" />
+    <ProjectReference Include="..\..\src\McdaToolkit.Validation\McdaToolkit.Validation.csproj" />
+    <ProjectReference Include="..\..\src\McdaToolkit.Core\McdaToolkit.Core.csproj" />
+  </ItemGroup>
+</Project>

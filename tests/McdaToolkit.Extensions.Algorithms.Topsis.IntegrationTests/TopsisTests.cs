@@ -20,7 +20,7 @@ public class TopsisTests
         };
 
         var built = new PipelineBuilder<double>()
-            .ApplyData(problem => problem
+            .ApplyCrispData(problem => problem
                 .WithMatrix(matrix)
             .AddCriterion(c => c.WithName("Weight 1").WithType(CriterionType.Benefit).WithWeight(0.1))
             .AddCriterion(c => c.WithName("Weight 2").WithType(CriterionType.Benefit).WithWeight(0.2))

@@ -1,0 +1,8 @@
+{
+  "label": "Crisp",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "description": "Methods for crisp problems: every rating and weight is one number. Start the pipeline with ApplyCrispData."
+  }
+}

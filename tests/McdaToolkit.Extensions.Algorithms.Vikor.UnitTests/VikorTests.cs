@@ -21,7 +21,7 @@ public class VikorTests
             { 0.396059, 0.601317, 0.506502, 0.000000, 0.756650, 0.558219 },
         };
 
-        var problem = new McdaProblemBuilder<double>()
+        var problem = new CrispMcdaProblemBuilder<double>()
             .WithMatrix(matrix)
             .AddCriterion(c =>
             {

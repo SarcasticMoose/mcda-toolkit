@@ -27,10 +27,10 @@ namespace McdaToolkit.Extensions.Algorithms.Vikor;
 /// </para>
 /// </remarks>
 /// <param name="methodParameters">The parameters for the Vikor method.</param>
-internal sealed class VikorMethod<T>(VikorMethodParameters<T> methodParameters) : IMcdaMethod<T, VikorMethodResult<T>>
+internal sealed class VikorMethod<T>(VikorMethodParameters<T> methodParameters) : ICrispMcdaMethod<T, VikorMethodResult<T>>
     where T : struct, System.Numerics.IFloatingPointIeee754<T>
 {
-    public VikorMethodResult<T> Execute(McdaProblem<T> problem)
+    public VikorMethodResult<T> Execute(CrispMcdaProblem<T> problem)
     {
         var alternativesCount = problem.Data.RowCount;
         if (alternativesCount < 2)

@@ -38,10 +38,10 @@ namespace McdaToolkit.Extensions.Algorithms.Promethee;
 /// </para>
 /// </remarks>
 /// <param name="methodParameters">The preference functions of the criteria.</param>
-internal sealed class Promethee2Method<T>(Promethee2MethodParameters<T> methodParameters) : IMcdaMethod<T, Promethee2MethodResult<T>>
+internal sealed class Promethee2Method<T>(Promethee2MethodParameters<T> methodParameters) : ICrispMcdaMethod<T, Promethee2MethodResult<T>>
     where T : struct, System.Numerics.IFloatingPointIeee754<T>
 {
-    public Promethee2MethodResult<T> Execute(McdaProblem<T> problem)
+    public Promethee2MethodResult<T> Execute(CrispMcdaProblem<T> problem)
     {
         var data = problem.Data;
         var alternativesCount = data.RowCount;

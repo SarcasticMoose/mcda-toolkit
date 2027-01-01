@@ -1,0 +1,94 @@
+---
+package: McdaToolkit.Extensions.Algorithms.Vikor
+package_description: The VIKOR method.
+---
+
+# VIKOR
+
+VIKOR (VlseKriterijumska Optimizacija I Kompromisno Resenje) ranks alternatives by how close they are to the ideal solution, and picks a compromise when no alternative is best on every criterion. Besides the ranking, it tells you whether the top alternative is a clear winner or only one of several acceptable choices [[1]](#references).
+
+## Installation
+
+```bash
+dotnet add package McdaToolkit.Extensions.Algorithms.Vikor
+```
+
+## Usage
+
+Create the method with `VikorMethodBuilder`:
+
+```csharp
+var vikor = new VikorMethodBuilder<double>()
+    .WithParameters(parameters => parameters.WithV(0.1))
+    .Build();
+```
+
+Then run it with an executor:
+
+```csharp
+var ranking = executor.Execute(vikor);
+```
+
+If you skip `WithParameters`, V defaults to `0.5`.
+
+## How it works
+
+For each criterion j, let f*ⱼ be the best value and f⁻ⱼ the worst value among the alternatives, and wⱼ its weight. For alternative i:
+
+- S (group utility) is the weighted sum of distances from the best values: `Sᵢ = Σⱼ wⱼ · (f*ⱼ − fᵢⱼ) / (f*ⱼ − f⁻ⱼ)`
+- R (individual regret) is the largest of those weighted distances: `Rᵢ = maxⱼ wⱼ · (f*ⱼ − fᵢⱼ) / (f*ⱼ − f⁻ⱼ)`
+- Q combines both after scaling S and R to [0, 1]: `Qᵢ = V · S'ᵢ + (1 − V) · R'ᵢ`
+
+Alternatives are ranked by ascending Q, so lower is better. The decision rules below then decide whether the first alternative is a single compromise solution or part of a larger set.
+
+### Result
+
+`Execute` returns a `VikorMethodResult<TValue>` with:
+
+- `Alternatives`: S, R and Q for each alternative, in input order
+- `DQ`: the acceptable advantage threshold, `1 / (m − 1)` for `m` alternatives
+- `BestAlternativeIndex`: 1-based index of the single compromise solution, or `null` if there is none
+- `CompromiseSetIndices`: 1-based indices of the compromise set, ordered by ascending Q
+
+For the laptops from [First ranking](../../../get-started/first-ranking.mdx), with V = 0.5:
+
+|  | S | R | Q |
+| --- | :---: | :---: | :---: |
+| Laptop A | 0.877 | 0.500 | 1.000 |
+| Laptop B | 0.550 | 0.350 | 0.561 |
+| Laptop C | 0.150 | 0.150 | **0.000** |
+
+`DQ` is `0.5`. Laptop C is ahead by more than that and is also best by S and R, so it is the single
+compromise solution: `BestAlternativeIndex` is `3` and `CompromiseSetIndices` is `[3]`.
+
+### Decision rules
+
+The rules follow Opricovic and Tzeng [[1]](#references). Let a⁽¹⁾, a⁽²⁾, … be the alternatives sorted by ascending Q.
+
+- C1, acceptable advantage: `Q(a⁽²⁾) − Q(a⁽¹⁾) ≥ DQ`
+- C2, acceptable stability: a⁽¹⁾ is also the best alternative by S or by R.
+
+If both conditions hold, a⁽¹⁾ is the single compromise solution. `BestAlternativeIndex` points to it and `CompromiseSetIndices` contains only a⁽¹⁾.
+
+If only C1 holds, the compromise set is a⁽¹⁾ and a⁽²⁾, and `BestAlternativeIndex` is `null`.
+
+If C1 does not hold, the compromise set is a⁽¹⁾, …, a⁽ᴹ⁾, where a⁽ᴹ⁾ is the last alternative with `Q(a⁽ᴹ⁾) − Q(a⁽¹⁾) < DQ`. `BestAlternativeIndex` is `null`.
+
+:::caution
+VIKOR requires at least 2 alternatives. Executing it with fewer throws an `ArgumentException`.
+:::
+
+## Parameter V
+
+V is the weight of group utility (S) in Q; the weight of individual regret (R) is `1 − V`.
+
+A high V favours alternatives that do well on average across all criteria. A low V favours alternatives whose worst criterion is least bad, which suits risk-averse decisions. `V = 0.5` weighs both equally and is the default.
+
+:::caution
+V must be between `0.0` and `1.0` inclusive. Any other value throws an `ArgumentOutOfRangeException` when the method is built.
+:::
+
+## References
+
+1. Opricovic, S., & Tzeng, G.-H. (2004). Compromise solution by MCDM methods: A comparative analysis of VIKOR and TOPSIS.
+   *European Journal of Operational Research, 156*(2), 445–455. https://doi.org/10.1016/S0377-2217(03)00020-1
